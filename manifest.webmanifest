@@ -1,0 +1,14 @@
+{
+  "name": "Mon Jardin",
+  "short_name": "Jardin",
+  "description": "Entretien, arrosage et taille des plantes du jardin",
+  "lang": "fr",
+  "start_url": "./index.html#/aujourdhui",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f1e8",
+  "theme_color": "#2f6b3a",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

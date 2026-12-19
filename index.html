@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f6b3a">
+<title>Mon Jardin</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef3e8; --card:#ffffff; --ink:#1f2b1c; --muted:#66705f; --line:#e1e8da;
+  --vert:#2f6b3a; --vert2:#4f9a5c; --vertclair:#e3f0df; --terre:#8a5a3b; --ciel:#3d7fb6;
+  --alerte:#c0392b; --orange:#d9822b; --jaune:#e8b923; --radius:22px;
+  --shadow:0 6px 24px rgba(31,60,25,.08);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Nunito,ui-rounded,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,textarea{font-family:inherit}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+header.top{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#24592f 0%,#3f8a4d 55%,#6bb26b 100%);border-radius:0 0 22px 22px;color:#fff;padding:12px 16px calc(12px) 16px;padding-top:calc(12px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px;box-shadow:var(--shadow)}
+header.top h1{font-size:20px;margin:0;flex:1;font-weight:800;letter-spacing:.2px}
+header.top .who{background:rgba(255,255,255,.2);border-radius:999px;padding:4px 10px;font-size:14px;border:0;color:#fff}
+header.top .back{background:none;border:0;color:#fff;font-size:22px;padding:0 6px;display:none}
+main{max-width:860px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin:0 0 12px;box-shadow:var(--shadow)}
+.card h2{font-size:17px;margin:0 0 8px;font-weight:800}
+#app>*{animation:monte .28s ease both}
+#app>*:nth-child(2){animation-delay:.04s}#app>*:nth-child(3){animation-delay:.08s}#app>*:nth-child(4){animation-delay:.12s}
+@keyframes monte{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#app>*{animation:none}}
+.card h3{font-size:15px;margin:12px 0 6px}
+.muted{color:var(--muted);font-size:14px}
+.small{font-size:13px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grow{flex:1}
+.btn{border:0;border-radius:999px;padding:11px 18px;font-size:15px;font-weight:800;background:var(--vert);color:#fff;cursor:pointer;transition:transform .12s,filter .12s}
+.btn:active,.chip:active,.pcard:active{transform:scale(.96)}
+.btn.sec{background:var(--vertclair);color:var(--vert)}
+.btn.ghost{background:transparent;color:var(--vert);border:1px solid var(--line)}
+.btn.danger{background:#fbe3e0;color:var(--alerte)}
+.btn.sm{padding:7px 12px;font-size:13px}
+.btn:disabled{opacity:.5}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;font-size:14px;font-weight:700;cursor:pointer;color:var(--ink);transition:transform .12s}
+.chip.on{background:var(--vert);border-color:var(--vert);color:#fff}
+label.f{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input[type=text],input[type=number],input[type=date],input[type=password],textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:15px;background:#fff;color:var(--ink);font-family:inherit}
+textarea{min-height:70px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-radius:22px 22px 0 0;box-shadow:0 -6px 24px rgba(31,60,25,.08);display:flex;padding:4px 6px env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;border:0;background:none;padding:8px 2px 10px;font-size:11px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+nav.tabs button span.i{font-size:21px;line-height:1}
+nav.tabs button.on{color:var(--vert);font-weight:800}
+nav.tabs button.on span.i{background:var(--vertclair);border-radius:999px;padding:2px 14px}
+.meteo{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.meteo .j{min-width:64px;text-align:center;background:#f3f6ef;border-radius:16px;padding:6px 4px;font-size:12px}
+.meteo .j.auj{background:var(--vertclair)}
+.meteo .j b{display:block;font-size:13px}
+.meteo .j .e{font-size:22px}
+.alert{border-radius:12px;padding:10px 12px;margin:6px 0;font-size:14px;display:flex;gap:8px}
+.alert.rouge{background:#fbe3e0;color:#7c1f16}
+.alert.orange{background:#fdf0dc;color:#7a4a10}
+.alert.bleu{background:#e2eef8;color:#1f4a6e}
+.alert.vert{background:var(--vertclair);color:#1d4a25}
+.task{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line);align-items:flex-start}
+.task:first-of-type{border-top:0}
+.task .ic{font-size:22px;width:30px;text-align:center}
+.task .t{font-weight:600}
+.task .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:20px;transition:transform .12s;overflow:hidden;cursor:pointer;box-shadow:var(--shadow)}
+.pcard .ill{height:104px;display:flex;align-items:center;justify-content:center;font-size:48px;background:linear-gradient(180deg,#e8f2e1,#f7f5ec)}
+.pcard .ill img{width:100%;height:100%;object-fit:cover}
+.pcard .b{padding:8px 10px}
+.pcard .n{font-weight:650;font-size:14px}
+.badge{display:inline-block;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700}
+.b-conf{background:#fdf0dc;color:#7a4a10}
+.b-ok{background:var(--vertclair);color:var(--vert)}
+.b-mort{background:#eee;color:#666}
+.b-remp{background:#e2eef8;color:#1f4a6e}
+.sante{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.s-excellent{background:#2e9d4a}.s-bon{background:#7cbf4a}.s-moyen{background:#e8b923}.s-mauvais{background:#e07a2b}.s-critique{background:#c0392b}.s-inconnu{background:#bbb}
+.hero{display:flex;gap:14px;align-items:center}
+.hero .ill{width:110px;height:110px;border-radius:16px;background:linear-gradient(180deg,#e8f2e1,#f7f5ec);display:flex;align-items:center;justify-content:center;font-size:60px;overflow:hidden;flex:none}
+.hero .ill img{width:100%;height:100%;object-fit:cover}
+.cal{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin-top:6px}
+.cal .m{background:#f7f5ec;border-radius:8px;text-align:center;font-size:11px;padding:4px 0;min-height:58px}
+.cal .m.now{outline:2px solid var(--vert)}
+.cal .m .l{font-weight:700;color:var(--muted)}
+.cal .m .k{display:block;font-size:12px;line-height:1.25}
+.legend{font-size:12px;color:var(--muted);margin-top:6px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+.photos .ph{position:relative;border-radius:10px;overflow:hidden;aspect-ratio:1;background:#eee;cursor:pointer}
+.photos .ph img{width:100%;height:100%;object-fit:cover}
+.photos .ph .d{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);color:#fff;font-size:11px;padding:2px 5px}
+.ev{padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.ev:first-child{border-top:0}
+.ev .h{display:flex;gap:6px;color:var(--muted);font-size:12px}
+.sheet-bg{position:fixed;inset:0;background:rgba(20,25,15,.45);z-index:50;display:none}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:51;background:var(--card);border-radius:20px 20px 0 0;max-height:88vh;overflow:auto;padding:16px 16px calc(20px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .22s ease;max-width:860px;margin:0 auto}
+.sheet{visibility:hidden}
+.sheet.open{transform:none;visibility:visible}
+.sheet h2{margin:0 0 6px;font-size:18px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#24301f;color:#fff;padding:10px 16px;border-radius:12px;z-index:60;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.show{opacity:1}
+.empty{text-align:center;color:var(--muted);padding:20px}
+.diag{background:#f7f5ec;border-radius:12px;padding:10px;margin-top:8px;font-size:14px}
+.diag ul{margin:4px 0 0 18px;padding:0}
+.big{font-size:28px;font-weight:700}
+.sep{height:1px;background:var(--line);margin:10px 0}
+.first{max-width:420px;margin:40px auto;text-align:center}
+.first .btn{width:100%;margin:6px 0;padding:16px;font-size:18px}
+.offline{background:#fdf0dc;color:#7a4a10;font-size:13px;text-align:center;padding:4px;display:none}
+img.zoom{max-width:100%;border-radius:12px}
+.plan3d{height:180px;border-radius:14px;border:2px dashed var(--line);display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);padding:10px;background:repeating-linear-gradient(45deg,#f7f5ec,#f7f5ec 10px,#f1eee2 10px,#f1eee2 20px)}
+.hello{background:linear-gradient(135deg,#e5f3dd,#fffef7);position:relative;overflow:hidden}
+.hello:after{content:'🌿';position:absolute;right:-6px;bottom:-14px;font-size:84px;opacity:.18;transform:rotate(-18deg)}
+.zonehead{font-size:13px;font-weight:800;color:var(--vert);margin:14px 2px 6px;text-transform:uppercase;letter-spacing:.6px}
+</style>
+</head>
+<body>
+<div class="offline" id="offline">Hors ligne : tout est enregistré sur l'appareil, l'analyse photo et la météo reprendront au retour du réseau.</div>
+<header class="top">
+  <button class="back" id="btnBack" aria-label="Retour">←</button>
+  <h1 id="titre">Mon Jardin</h1>
+  <button class="who" id="btnWho"></button>
+</header>
+<main id="app"></main>
+<nav class="tabs" id="tabs">
+  <button data-r="aujourdhui"><span class="i">☀️</span>Aujourd'hui</button>
+  <button data-r="plantes"><span class="i">🌿</span>Plantes</button>
+  <button data-r="jardin"><span class="i">🗺️</span>Jardin</button>
+  <button data-r="journal"><span class="i">📖</span>Journal</button>
+  <button data-r="reglages"><span class="i">⚙️</span>Réglages</button>
+</nav>
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="filePhoto" accept="image/*" capture="environment" hidden>
+<input type="file" id="fileImport" accept="application/json" hidden>
+
+<script src="plantes.js"></script>
+<script src="config.js"></script>
+<script>
+'use strict';
+/* =========================================================================
+   Mon Jardin — v0.1.0 (ébauche Claude, à relire par ChatGPT)
+   100 % gratuit, hors ligne d'abord (IndexedDB), météo Open-Meteo (sans clé),
+   analyse photo par Gemini (clé gratuite saisie dans Réglages).
+   Chaque enregistrement porte id / updatedAt / auteur / deleted
+   pour brancher plus tard une synchro Firebase (dernière écriture gagnante).
+   ========================================================================= */
+const VERSION = '0.2.0';
+const MOIS = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+const MOIS_L = ['J','F','M','A','M','J','J','A','S','O','N','D'];
+const PROFILS_USERS = {gaetan:{nom:'Gaétan',admin:true}, mathilde:{nom:'Mathilde',admin:false}};
+const SANTES = [['excellent','Excellent'],['bon','Bon'],['moyen','Moyen'],['mauvais','Mauvais'],['critique','Critique']];
+const STATUTS = [['confirme','Confirmée'],['a_confirmer','À confirmer'],['remplacement','Remplacement en cours'],['morte','Morte / retirée']];
+const TYPES_EV = {
+  arrosage:{ic:'💧',lib:'Arrosage'}, taille:{ic:'✂️',lib:'Taille'}, engrais:{ic:'🧪',lib:'Engrais'},
+  traitement:{ic:'🛡️',lib:'Traitement'}, controle:{ic:'🔍',lib:'Contrôle'}, note:{ic:'📝',lib:'Note'},
+  photo:{ic:'📷',lib:'Photo'}, diagnostic:{ic:'🩺',lib:'Diagnostic'}, sante:{ic:'❤️',lib:'État de santé'},
+  plantation:{ic:'🌱',lib:'Plantation'}, recolte:{ic:'🧺',lib:'Récolte'}, protection:{ic:'🧣',lib:'Protection'},
+  sol:{ic:'🧫',lib:'Test de sol'}, modif:{ic:'✏️',lib:'Modification'}
+};
+
+/* Tests de sol par zone */
+const TESTS_SOL = [
+  {id:'ph', titre:'pH du sol', ic:'🧪', freqMois:12, materiel:'Kit pH de jardinerie (quelques euros) ou bandelettes, eau déminéralisée.',
+   protocole:"Prélever une cuillère de terre à 10–15 cm de profondeur en 3 ou 4 points de la zone, mélanger, faire le test selon la notice.",
+   type:'nombre', unite:'pH', min:3, max:10, step:0.1,
+   lire:v=> v<5.5?'Très acide : convient aux plantes de terre de bruyère, trop acide pour beaucoup d’autres.':v<6.5?'Acide : idéal hortensias, fraisiers, kiwis, magnolia.':v<7.5?'Neutre : convient à la grande majorité des plantes.':'Calcaire / basique : risque de chlorose pour hortensias, photinias, kiwis.'},
+  {id:'calcaire', titre:'Test du calcaire (vinaigre)', ic:'🫧', freqMois:24, materiel:'Vinaigre blanc, une soucoupe.',
+   protocole:"Poser une poignée de terre sèche dans une soucoupe et verser un peu de vinaigre dessus. Observer.",
+   type:'choix', options:['Aucune réaction','Légère effervescence','Forte effervescence'],
+   lire:v=> v==='Aucune réaction'?'Peu ou pas de calcaire.':v==='Légère effervescence'?'Sol un peu calcaire.':'Sol nettement calcaire : à éviter pour les plantes de terre acide.'},
+  {id:'texture', titre:'Texture (test du bocal)', ic:'🫙', freqMois:60, materiel:'Bocal en verre, eau, une pincée de sel.',
+   protocole:"Remplir le bocal à 1/3 de terre, compléter d'eau, ajouter le sel, secouer 2 minutes puis laisser reposer 24 à 48 h. Mesurer les couches : sable en bas, limon au milieu, argile en haut. Saisir les pourcentages.",
+   type:'texture',
+   lire:v=> { if(!v) return ''; const {sable,limon,argile}=v; if(argile>=35) return 'Sol argileux : riche mais lourd, garde l’eau, se tasse. Arrosages espacés, apports de compost.'; if(sable>=60) return 'Sol sableux : léger, se réchauffe vite mais sèche vite. Arrosages plus fréquents, paillage indispensable.'; if(limon>=50) return 'Sol limoneux : fertile mais forme une croûte. Pailler.'; return 'Sol équilibré (franc) : idéal pour la plupart des plantes.';}},
+  {id:'drainage', titre:'Drainage (test du trou)', ic:'🕳️', freqMois:36, materiel:'Bêche, seau, règle.',
+   protocole:"Creuser un trou de 30 cm, le remplir d'eau, laisser se vider. Le remplir à nouveau et mesurer de combien de cm l'eau baisse en 1 heure.",
+   type:'nombre', unite:'cm/h', min:0, max:60, step:0.5,
+   lire:v=> v<1?'Mauvais drainage : risque d’asphyxie des racines. Planter en butte, éviter les plantes qui craignent l’humidité.':v<=5?'Drainage correct.':'Sol très drainant : arrosages plus fréquents, paillage.'},
+  {id:'vers', titre:'Vie du sol (vers de terre)', ic:'🪱', freqMois:12, materiel:'Bêche.',
+   protocole:"Au printemps ou à l'automne, sol humide : retourner une bêchée (20 × 20 × 20 cm) et compter les vers de terre.",
+   type:'nombre', unite:'vers', min:0, max:100, step:1,
+   lire:v=> v<3?'Sol peu vivant : apporter compost et paillage, éviter de laisser le sol nu.':v<=10?'Vie du sol correcte.':'Sol très vivant : excellent signe.'}
+];
+
+/* =========================== OUTILS =========================== */
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = (p='id')=>p+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today = ()=>{const d=new Date();return d.toISOString().slice(0,10)};
+const isoLocal = d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*60000);return z.toISOString().slice(0,10)};
+const todayL = ()=>isoLocal(new Date());
+const addDays = (iso,n)=>{const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return isoLocal(d)};
+const daysBetween = (a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/86400000);
+const fmtDate = iso=>{ if(!iso) return ''; const d=new Date(iso.length>10?iso:iso+'T12:00:00'); return d.getDate()+' '+MOIS[d.getMonth()]+' '+d.getFullYear(); };
+const fmtDateH = iso=>{ const d=new Date(iso); return d.getDate()+' '+MOIS[d.getMonth()]+' à '+String(d.getHours()).padStart(2,'0')+'h'+String(d.getMinutes()).padStart(2,'0'); };
+const moisNow = ()=>new Date().getMonth()+1;
+function toast(msg,ms=2600){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),ms)}
+
+/* =========================== STOCKAGE (IndexedDB) =========================== */
+const DB = {
+  db:null, stores:['plantes','zones','events','photos','sol','conf','meteo','meta'],
+  open(){ return new Promise((res,rej)=>{ const r=indexedDB.open('mon-jardin',2);
+    r.onupgradeneeded=()=>{ const db=r.result; for(const s of DB.stores){ if(!db.objectStoreNames.contains(s)) db.createObjectStore(s,{keyPath:'id'}); } };
+    r.onsuccess=()=>{DB.db=r.result;res()}; r.onerror=()=>rej(r.error); }); },
+  tx(store,mode='readonly'){ return DB.db.transaction(store,mode).objectStore(store) },
+  all(store){ return new Promise((res,rej)=>{ const q=DB.tx(store).getAll(); q.onsuccess=()=>res(q.result.filter(x=>!x.deleted)); q.onerror=()=>rej(q.error)}) },
+  allRaw(store){ return new Promise((res,rej)=>{ const q=DB.tx(store).getAll(); q.onsuccess=()=>res(q.result); q.onerror=()=>rej(q.error)}) },
+  get(store,id){ return new Promise((res,rej)=>{ const q=DB.tx(store).get(id); q.onsuccess=()=>res(q.result&&!q.result.deleted?q.result:null); q.onerror=()=>rej(q.error)}) },
+  /* silent : garde la date d'origine (import, synchro) ; noSync : ne part pas vers les autres appareils */
+  put(store,obj,{silent,noSync}={}){ if(!silent){ obj.updatedAt=new Date().toISOString(); obj.updatedBy=S.user; }
+    return new Promise((res,rej)=>{ const q=DB.tx(store,'readwrite').put(obj); q.onsuccess=()=>{ if(!noSync) Sync.marquer(store,obj.id,obj.updatedAt); res(obj)}; q.onerror=()=>rej(q.error)}) },
+  getRaw(store,id){ return new Promise(res=>{ const q=DB.tx(store).get(id); q.onsuccess=()=>res(q.result||null); q.onerror=()=>res(null)}) },
+  async del(store,id){ const o=await DB.get(store,id); if(!o) return; o.deleted=true; return DB.put(store,o) },
+  clearAll(){ return Promise.all(DB.stores.map(s=>new Promise(res=>{const q=DB.tx(s,'readwrite').clear();q.onsuccess=res;q.onerror=res}))) }
+};
+const LS = { get(k,d){ try{const v=localStorage.getItem('jardin.'+k);return v==null?d:JSON.parse(v)}catch(e){return d} }, set(k,v){ try{localStorage.setItem('jardin.'+k,JSON.stringify(v))}catch(e){} } };
+
+/* =========================== SYNCHRO (Firebase, voir sync.js) =========================== */
+const STORES_SYNC = ['plantes','zones','events','photos','sol','conf'];
+const Sync = {
+  file: LS.get('syncFile',{}), envoye:{}, api:null, charge:false,
+  marquer(store,id,ver){ if(!STORES_SYNC.includes(store)) return; this.file[store+'/'+id]=ver||new Date().toISOString(); LS.set('syncFile',this.file); this.planifier(); },
+  planifier(){ clearTimeout(this._t); this._t=setTimeout(()=>{ if(this.api) this.api.push(); },400); },
+  etat(){ const st=this.api?this.api.statut():null; return {branche:!!(st&&st.user), st, enAttente:Object.keys(this.file).length} }
+};
+const SyncEtat = LS.get('syncEtat',{});
+const HOOKS = {
+  etat:()=>SyncEtat, sauver:()=>LS.set('syncEtat',SyncEtat),
+  profil:()=>S.user||'?', version:()=>VERSION,
+  enAttente:()=>Object.keys(Sync.file),
+  lire:async (store,id)=>{ const r=await DB.getRaw(store,id); if(r) Sync.envoye[store+'/'+id]=r.updatedAt; return r; },
+  accuse:keys=>{ for(const k of keys){ if(Sync.file[k] && Sync.file[k]===Sync.envoye[k]) delete Sync.file[k]; } LS.set('syncFile',Sync.file); },
+  appliquer:async docs=>{
+    let n=0;
+    for(const d of docs){
+      if(!STORES_SYNC.includes(d.k) || !d.d) continue;
+      let rec; try{ rec=JSON.parse(d.d) }catch(e){ continue }
+      const loc=await DB.getRaw(d.k,rec.id); const cle=d.k+'/'+rec.id;
+      if(loc && (loc.updatedAt||'')>=(rec.updatedAt||'')) continue;
+      if(Sync.file[cle] && Sync.file[cle]>(rec.updatedAt||'')) continue;
+      await DB.put(d.k,rec,{silent:true,noSync:true}); n++;
+      if(d.k==='conf' && rec.id==='gemini'){ if(rec.key!=null) LS.set('geminiKey',rec.key); if(rec.model) LS.set('geminiModel',rec.model); }
+    }
+    return n;
+  },
+  distant:async n=>{ await charger(); if(!sheetOuvert && !saisieEnCours()) rendre(); else rendreApres=true; },
+  statut:()=>{ if(S.route==='reglages' && !sheetOuvert && !saisieEnCours()) rendre(); majPastilleSync(); },
+  relie:()=>{ toast('Appareil relié ✔ Les données arrivent…',4000); }
+};
+async function demarrerSync(){
+  if(Sync.charge || !window.FB_CONFIG || location.protocol==='file:') return;
+  Sync.charge=true;
+  try{ const m=await import('./sync.js'); Sync.api=m.start(HOOKS); }
+  catch(e){ Sync.charge=false; console.warn('Synchro indisponible (hors ligne ?)',e); }
+}
+function saisieEnCours(){ const a=document.activeElement; return a && /INPUT|TEXTAREA/.test(a.tagName); }
+let rendreApres=false;
+function majPastilleSync(){ const b=$('#btnWho'); if(!b||!S.user) return; const e=Sync.etat(); const st=e.st; const ic = !st||!st.user ? '' : st.etat==='ok' ? (e.enAttente?' ⏳':' ✓') : st.etat==='refuse'||st.etat==='erreur' ? ' ⚠️' : ' ⏳'; b.textContent='👤 '+PROFILS_USERS[S.user].nom+ic; }
+
+/* =========================== ÉTAT =========================== */
+const S = { user:LS.get('user',null), plantes:[], zones:[], events:[], sol:[], meteo:null, route:'aujourdhui', param:null };
+async function charger(){
+  [S.plantes,S.zones,S.events,S.sol] = await Promise.all([DB.all('plantes'),DB.all('zones'),DB.all('events'),DB.all('sol')]);
+  S.events.sort((a,b)=>b.date.localeCompare(a.date));
+  S.zones.sort((a,b)=>(a.ordre??99)-(b.ordre??99)||a.nom.localeCompare(b.nom,'fr'));
+}
+/* Inventaire de départ : identique sur chaque appareil (mêmes identifiants, date fixe ancienne),
+   donc toute vraie modification faite sur un téléphone l'emporte partout. Il ne part pas vers la base. */
+const SEED_DATE = '2026-12-19T00:00:00.000Z';
+async function seedSiVide(){
+  const deja = await DB.getRaw('meta','seed');
+  if(deja && deja.version>=SEED_VERSION) return;
+  const base={updatedAt:SEED_DATE, updatedBy:'claude', auteur:'claude', createdAt:SEED_DATE};
+  const opt={silent:true,noSync:true};
+  if(deja){ // ancienne ébauche : on retire les fiches de départ jamais modifiées qui n'existent plus
+    const idsZ=SEED_ZONES.map(z=>z.id), idsP=SEED_PLANTES.map(p=>p.id);
+    for(const p of await DB.allRaw('plantes')) if(p.updatedBy==='claude' && !idsP.includes(p.id)) await new Promise(r=>{const q=DB.tx('plantes','readwrite').delete(p.id);q.onsuccess=r;q.onerror=r});
+    for(const z of await DB.allRaw('zones')) if(z.updatedBy==='claude' && !idsZ.includes(z.id)) await new Promise(r=>{const q=DB.tx('zones','readwrite').delete(z.id);q.onsuccess=r;q.onerror=r});
+  }
+  for(const [i,z] of SEED_ZONES.entries()){ const loc=await DB.getRaw('zones',z.id); if(!loc || loc.updatedAt===SEED_DATE) await DB.put('zones',{...z,ordre:i,...base},opt); }
+  for(const p of SEED_PLANTES){ const loc=await DB.getRaw('plantes',p.id); if(!loc || loc.updatedAt===SEED_DATE) await DB.put('plantes',{enPot:false,abri:false,sante:'inconnu',variete:'',illustration:'',...p,...base},opt); }
+  await DB.put('meta',{id:'seed',version:SEED_VERSION,date:new Date().toISOString()},{noSync:true});
+}
+const plante = id=>S.plantes.find(p=>p.id===id);
+const zone = id=>S.zones.find(z=>z.id===id);
+const fiche = p=>BASE[p&&p.profil]||BASE.inconnue;
+const nomUser = u=>u==='claude'?'Claude (inventaire)':(PROFILS_USERS[u]?PROFILS_USERS[u].nom:(u||'?'));
+function ageEstime(p){
+  if(p.ageAchat==null && !p.datePlantation) return null;
+  const base = Number(p.ageAchat)||0;
+  const ans = p.datePlantation ? daysBetween(p.datePlantation,todayL())/365.25 : 0;
+  return Math.max(0,base+ans);
+}
+function anneesEnTerre(p){ return p.datePlantation ? daysBetween(p.datePlantation,todayL())/365.25 : null }
+
+async function ajouterEvent(ev){
+  const e = {id:uid('ev'), date:new Date().toISOString(), auteur:S.user, ...ev};
+  await DB.put('events',e); S.events.unshift(e); S.events.sort((a,b)=>b.date.localeCompare(a.date)); return e;
+}
+
+/* =========================== MÉTÉO (Open-Meteo, gratuit, sans clé) =========================== */
+const POS_DEFAUT = {lat:48.967, lon:3.209, nom:'Méry-sur-Marne (77730)'};
+const WMO = c=> c===0?'☀️':c<=2?'🌤️':c===3?'☁️':c<=48?'🌫️':c<=57?'🌦️':c<=67?'🌧️':c<=77?'🌨️':c<=82?'🌧️':c<=86?'🌨️':'⛈️';
+async function chargerMeteo(force=false){
+  const cache = LS.get('meteo',null);
+  if(cache && !force && (Date.now()-cache.t)<3*3600*1000){ S.meteo=cache; return; }
+  if(cache) S.meteo=cache;
+  if(!navigator.onLine) return;
+  const pos = LS.get('position',POS_DEFAUT);
+  const url = 'https://api.open-meteo.com/v1/forecast?latitude='+pos.lat+'&longitude='+pos.lon+
+    '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_gusts_10m_max,et0_fao_evapotranspiration'+
+    '&current=temperature_2m,weather_code,relative_humidity_2m,wind_speed_10m&past_days=14&forecast_days=7&timezone=Europe%2FParis';
+  try{
+    const r = await fetch(url); if(!r.ok) throw new Error('HTTP '+r.status);
+    const j = await r.json(); const d=j.daily;
+    const jours = d.time.map((t,i)=>({date:t, code:d.weather_code[i], tmax:d.temperature_2m_max[i], tmin:d.temperature_2m_min[i], pluie:d.precipitation_sum[i]||0, proba:d.precipitation_probability_max[i], rafales:d.wind_gusts_10m_max[i], et0:d.et0_fao_evapotranspiration[i]||0}));
+    S.meteo = {t:Date.now(), current:j.current, jours, pos};
+    LS.set('meteo',S.meteo);
+    // historique local : on garde chaque journée passée (bilan d'eau au-delà de 14 jours)
+    const auj = todayL();
+    for(const jr of jours){ if(jr.date<auj) await DB.put('meteo',{id:jr.date,...jr},{silent:true,noSync:true}); }
+  }catch(e){ console.warn('Météo indisponible',e); }
+}
+function jourMeteo(iso){ return S.meteo ? S.meteo.jours.find(j=>j.date===iso) : null }
+async function historiqueMeteo(depuis){
+  const h = await DB.allRaw('meteo'); const map={}; for(const j of h) map[j.date]=j;
+  if(S.meteo) for(const j of S.meteo.jours) map[j.date]=j;
+  return Object.values(map).filter(j=>j.date>=depuis).sort((a,b)=>a.date.localeCompare(b.date));
+}
+
+/* Conditions pour tailler aujourd'hui */
+function conditionsTaille(){
+  if(!S.meteo) return {ok:null, raisons:['Météo indisponible']};
+  const auj=todayL(); const j0=jourMeteo(auj); const r=[];
+  const prochains=[0,1,2,3].map(n=>jourMeteo(addDays(auj,n))).filter(Boolean);
+  const minGel=Math.min(...prochains.map(j=>j.tmin));
+  if(j0 && j0.pluie>=2) r.push('pluie aujourd’hui ('+j0.pluie.toFixed(1)+' mm) : les plaies de taille sèchent mal');
+  if(minGel<=-2) r.push('gel annoncé ('+minGel.toFixed(0)+' °C dans les 3 jours)');
+  if(j0 && j0.rafales>=50) r.push('vent fort ('+Math.round(j0.rafales)+' km/h en rafales)');
+  if(j0 && j0.tmax>=30) r.push('forte chaleur ('+Math.round(j0.tmax)+' °C)');
+  return {ok:r.length===0, raisons:r};
+}
+
+/* =========================== MOTEUR DE TÂCHES =========================== */
+const EAU = {faible:{kc:0.4,seuil:25}, moyen:{kc:0.6,seuil:15}, fort:{kc:0.8,seuil:10}};
+function dernierEvent(plantId,type,filtre){ return S.events.find(e=>e.plantId===plantId && e.type===type && (!filtre||filtre(e))) }
+function dansFenetre(mois){ return mois.includes(moisNow()) }
+/* Une fenêtre (ex. mai–juin) est « faite » si un soin de ce type et de ce numéro a été noté
+   pendant un mois de la fenêtre, il y a moins de 200 jours (gère aussi les fenêtres déc.–févr.). */
+function faitCetteFenetre(plantId,type,mois,idx,nbFenetres){
+  const auj=todayL();
+  return S.events.some(e=>{
+    if(e.plantId!==plantId || e.type!==type) return false;
+    const i = e.data ? e.data.idx : undefined;
+    if(!(i===idx || (i==null && nbFenetres===1))) return false;
+    return mois.includes(new Date(e.date).getMonth()+1) && daysBetween(e.date.slice(0,10),auj)<200;
+  });
+}
+async function calculerTaches(){
+  const T=[]; const auj=todayL(); const m=moisNow(); const snooze=LS.get('snooze',{});
+  const actives = S.plantes.filter(p=>p.statut!=='morte');
+  const cond = conditionsTaille();
+  const prevPluie = S.meteo ? [1,2].map(n=>jourMeteo(addDays(auj,n))).filter(Boolean).reduce((s,j)=>s+(j.proba>=50?j.pluie:0),0) : 0;
+  const histo = await historiqueMeteo(addDays(auj,-60));
+
+  for(const p of actives){
+    const f=fiche(p);
+    // --- Arrosage (bilan pluie / évaporation depuis le dernier arrosage) ---
+    const hiver=[11,12,1,2].includes(m);
+    const jeune = anneesEnTerre(p)!=null ? anneesEnTerre(p)<2 : true;
+    if(p.abri){
+      const der=dernierEvent(p.id,'arrosage'); const inter = hiver?14:([6,7,8].includes(m)?3:7);
+      const depuis = der? daysBetween(der.date.slice(0,10),auj) : 99;
+      if(depuis>=inter) T.push({cle:p.id+'|eau', plantId:p.id, type:'arrosage', urg:2, titre:'Arroser '+p.nom, detail:(der?'Dernier arrosage il y a '+depuis+' j':'Aucun arrosage noté')+' — plante sous abri : vérifier la terre au doigt avant (sèche sur 2–3 cm = arroser).'});
+    } else if(!(hiver && !p.enPot) && histo.length){
+      const e=EAU[f.eau]||EAU.moyen; let kc=e.kc, seuil=e.seuil;
+      if(p.enPot){kc*=1.3; seuil*=0.6}
+      if(jeune) seuil*=0.6; else if(f.eau==='faible') seuil*=2;
+      const der=dernierEvent(p.id,'arrosage');
+      const debut = der? addDays(der.date.slice(0,10),1) : addDays(auj,-14);
+      let deficit=0; for(const j of histo){ if(j.date>=debut && j.date<=auj){ deficit += j.et0*kc - j.pluie; if(deficit<0) deficit=0; } }
+      if(deficit>=seuil){
+        const attendre = prevPluie>=5 ? 'Peut attendre : '+prevPluie.toFixed(0)+' mm de pluie probables d’ici 2 jours.' : '';
+        T.push({cle:p.id+'|eau', plantId:p.id, type:'arrosage', urg:attendre?1:(deficit>=seuil*1.8?3:2), titre:'Arroser '+p.nom,
+          detail:'Manque d’eau estimé : '+deficit.toFixed(0)+' mm depuis '+(der?'le dernier arrosage':'2 semaines')+(jeune?' (plante jeune)':'')+(p.enPot?' (en pot)':'')+'. '+(attendre||'Arroser au pied, tôt le matin ou le soir.')});
+      }
+    }
+    // --- Tailles ---
+    f.tailles.forEach((t,idx)=>{
+      if(!dansFenetre(t.mois)) return;
+      if(p.profil==='cornouiller' && (anneesEnTerre(p)==null || anneesEnTerre(p)<1.5)) return;
+      if(faitCetteFenetre(p.id,'taille',t.mois,idx,f.tailles.length)) return;
+      const fin = t.mois[t.mois.length-1]===m;
+      T.push({cle:p.id+'|taille|'+idx, plantId:p.id, type:'taille', idx, urg:fin?2:1, titre:t.titre+' — '+p.nom, detail:t.detail,
+        meteo: cond.ok===false ? 'Mieux vaut attendre : '+cond.raisons.join(', ')+'.' : (cond.ok?'Conditions favorables aujourd’hui.':'')});
+    });
+    // --- Engrais ---
+    f.engrais.forEach((g,idx)=>{
+      if(!dansFenetre(g.mois)) return;
+      const der = dernierEvent(p.id,'engrais');
+      const longFenetre = g.mois.length>=4;
+      if(longFenetre){ if(der && daysBetween(der.date.slice(0,10),auj)<(p.profil==='agrume'?18:30)) return; }
+      else if(faitCetteFenetre(p.id,'engrais',g.mois,idx,f.engrais.length)) return;
+      T.push({cle:p.id+'|engrais|'+idx, plantId:p.id, type:'engrais', idx, urg:1, titre:g.titre+' — '+p.nom, detail:g.detail});
+    });
+    // --- Contrôles santé ---
+    (f.controles||[]).forEach((c,idx)=>{
+      if(!dansFenetre(c.mois)) return;
+      const der = dernierEvent(p.id,'controle',e=>e.data&&e.data.idx===idx);
+      if(der && daysBetween(der.date.slice(0,10),auj)<c.jours) return;
+      T.push({cle:p.id+'|ctrl|'+idx, plantId:p.id, type:'controle', idx, urg:1, titre:'Contrôle : '+c.titre+' — '+p.nom, detail:c.detail});
+    });
+    // --- Gel / hivernage ---
+    if(S.meteo){
+      const mins=[0,1,2,3].map(n=>jourMeteo(addDays(auj,n))).filter(Boolean).map(j=>j.tmin);
+      const tmin=Math.min(...mins);
+      const marge = (jeune||p.enPot) ? 5 : 2;
+      if(f.hivernage && !p.abri && tmin<=f.hivernage.rentrerSous){
+        T.push({cle:p.id+'|hiver', plantId:p.id, type:'protection', urg:3, titre:'Rentrer '+p.nom+' à l’abri', detail:'Minimum annoncé '+tmin.toFixed(0)+' °C dans les 3 jours. Le mettre dans un local lumineux hors gel, puis cocher « sous abri » dans sa fiche.'});
+      } else if(!p.abri && tmin<=f.rusticite+marge){
+        T.push({cle:p.id+'|gel', plantId:p.id, type:'protection', urg:3, titre:'Protéger '+p.nom+' du gel', detail:'Minimum annoncé '+tmin.toFixed(0)+' °C ; rusticité indicative '+f.rusticite+' °C'+(jeune?' (plante jeune, plus fragile)':'')+(p.enPot?' (en pot : racines exposées)':'')+'. Voile d’hivernage, paillage épais'+(p.enPot?', pot emballé ou rapproché du mur':'')+'.'});
+      }
+      if(f.hivernage && p.abri && m>=f.hivernage.sortirMois && m<=9 && tmin>8){
+        T.push({cle:p.id+'|sortir', plantId:p.id, type:'protection', urg:1, titre:'Ressortir '+p.nom, detail:'Les nuits restent au-dessus de 8 °C : il peut retourner dehors (d’abord à mi-ombre une semaine).'});
+      }
+    }
+  }
+  // Tâche de zone : tests de sol en retard
+  for(const z of S.zones){
+    for(const t of TESTS_SOL){
+      const der = S.sol.filter(r=>r.zoneId===z.id && r.test===t.id).sort((a,b)=>b.date.localeCompare(a.date))[0];
+      if(!der && (t.id==='ph') && z.id!=='z_aclasser' && [3,4,5,9,10].includes(m))
+        T.push({cle:z.id+'|sol|'+t.id, zoneId:z.id, type:'sol', urg:1, titre:'Faire le test « '+t.titre+' » — '+z.nom, detail:t.protocole, testId:t.id});
+      else if(der && daysBetween(der.date.slice(0,10),auj)>t.freqMois*30.4 && [3,4,5,9,10].includes(m))
+        T.push({cle:z.id+'|sol|'+t.id, zoneId:z.id, type:'sol', urg:1, titre:'Refaire le test « '+t.titre+' » — '+z.nom, detail:'Dernier test le '+fmtDate(der.date), testId:t.id});
+    }
+  }
+  return T.filter(t=>!(snooze[t.cle] && snooze[t.cle]>auj)).sort((a,b)=>b.urg-a.urg);
+}
+function alertesMeteo(){
+  const A=[]; if(!S.meteo) return A; const auj=todayL();
+  const n=[0,1,2].map(k=>jourMeteo(addDays(auj,k))).filter(Boolean);
+  const tmin=Math.min(...n.map(j=>j.tmin)), tmax=Math.max(...n.map(j=>j.tmax)), raf=Math.max(...n.map(j=>j.rafales||0));
+  if(tmin<=0) A.push({c:tmin<=-5?'rouge':'orange', t:'❄️ Gel annoncé : '+tmin.toFixed(0)+' °C dans les 3 jours. Pas de taille, protéger pots et jeunes plants, couper l’eau des tuyaux extérieurs.'});
+  if(tmax>=32) A.push({c:'rouge', t:'🔥 Forte chaleur : '+Math.round(tmax)+' °C. Arroser tôt le matin, ombrer les pots, pas de taille ni d’engrais.'});
+  if(raf>=60) A.push({c:'orange', t:'💨 Rafales jusqu’à '+Math.round(raf)+' km/h : vérifier tuteurs et treillis, rentrer les pots légers.'});
+  const pluie7 = S.meteo.jours.filter(j=>j.date<auj && j.date>=addDays(auj,-7)).reduce((s,j)=>s+j.pluie,0);
+  A.push({c:'bleu', t:'🌧️ Pluie des 7 derniers jours : '+pluie7.toFixed(0)+' mm. Prévue d’ici 48 h : '+[1,2].map(k=>jourMeteo(addDays(auj,k))).filter(Boolean).reduce((s,j)=>s+j.pluie,0).toFixed(0)+' mm.'});
+  return A;
+}
+
+/* =========================== PHOTOS =========================== */
+function compresser(file,max=1100,q=0.7){ return new Promise((res,rej)=>{ const img=new Image(); const url=URL.createObjectURL(file);
+  img.onload=()=>{ let {width:w,height:h}=img; const r=Math.min(1,max/Math.max(w,h)); w=Math.round(w*r); h=Math.round(h*r);
+    const c=document.createElement('canvas'); c.width=w; c.height=h; c.getContext('2d').drawImage(img,0,0,w,h);
+    const full=c.toDataURL('image/jpeg',q);
+    const r2=Math.min(1,260/Math.max(w,h)); const c2=document.createElement('canvas'); c2.width=Math.round(w*r2); c2.height=Math.round(h*r2); c2.getContext('2d').drawImage(c,0,0,c2.width,c2.height);
+    URL.revokeObjectURL(url); res({full, mini:c2.toDataURL('image/jpeg',0.7)}); };
+  img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('Image illisible'))}; img.src=url; }); }
+let photoCible=null;
+function prendrePhoto(cible){ photoCible=cible; const f=$('#filePhoto'); f.value=''; f.click(); }
+$('#filePhoto').addEventListener('change', async e=>{
+  const file=e.target.files[0]; if(!file||!photoCible) return;
+  try{
+    toast('Photo en cours d’enregistrement…');
+    const {full,mini}=await compresser(file);
+    const ph={id:uid('ph'), plantId:photoCible.plantId||null, date:new Date().toISOString(), auteur:S.user, data:full, mini, analyse:'a_faire', mode:photoCible.mode||'diagnostic'};
+    await DB.put('photos',ph);
+    await ajouterEvent({type:'photo', plantId:ph.plantId, texte:'Photo ajoutée', data:{photoId:ph.id}});
+    if(LS.get('geminiKey','') && navigator.onLine){ await analyserPhoto(ph); if(!ph.plantId){ rendre(); await ouvrirPhoto(ph.id); return; } }
+    else if(!ph.plantId){ rendre(); await ouvrirPhoto(ph.id); toast(LS.get('geminiKey','')?'Hors ligne : identification au retour du réseau.':'Ajoute ta clé Gemini dans Réglages pour identifier la plante.',3500); return; }
+    else toast(LS.get('geminiKey','')?'Hors ligne : analyse lancée au retour du réseau.':'Photo gardée. Ajoute ta clé Gemini dans Réglages pour l’analyse.',3500);
+    rendre();
+  }catch(err){ toast('Erreur photo : '+err.message,4000) }
+});
+
+/* =========================== GEMINI =========================== */
+async function appelGemini(prompt, imageDataUrl){
+  const key=LS.get('geminiKey',''); const model=LS.get('geminiModel','gemini-2.5-flash');
+  if(!key) throw new Error('Clé Gemini absente (Réglages)');
+  const parts=[{text:prompt}];
+  if(imageDataUrl) parts.push({inline_data:{mime_type:'image/jpeg', data:imageDataUrl.split(',')[1]}});
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(key),{
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({contents:[{role:'user',parts}], generationConfig:{responseMimeType:'application/json', temperature:0.3}})});
+  if(!r.ok){ const t=await r.text(); throw new Error('Gemini '+r.status+' : '+t.slice(0,160)); }
+  const j=await r.json(); const txt=j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts.map(p=>p.text||'').join('');
+  if(!txt) throw new Error('Réponse vide de Gemini');
+  try{ return JSON.parse(txt.replace(/^```json\s*|```$/g,'')) }catch(e){ throw new Error('Réponse illisible de Gemini') }
+}
+async function contexteMeteo(){
+  if(!S.meteo) return 'météo inconnue';
+  const auj=todayL(); const p7=S.meteo.jours.filter(j=>j.date<auj&&j.date>=addDays(auj,-7));
+  const pluie=p7.reduce((s,j)=>s+j.pluie,0); const tmin=Math.min(...p7.map(j=>j.tmin)); const tmax=Math.max(...p7.map(j=>j.tmax));
+  return '7 derniers jours : '+pluie.toFixed(0)+' mm de pluie, températures de '+tmin.toFixed(0)+' à '+tmax.toFixed(0)+' °C.';
+}
+async function analyserPhoto(ph){
+  const p = ph.plantId ? plante(ph.plantId) : null; const f = p?fiche(p):null;
+  const precedent = p ? S.events.find(e=>e.plantId===p.id && e.type==='diagnostic') : null;
+  const sols = p ? S.sol.filter(r=>r.zoneId===p.zoneId).map(r=>r.test+'='+(typeof r.valeur==='object'?JSON.stringify(r.valeur):r.valeur)).join(', ') : '';
+  const prompt = `Tu es un jardinier expert (France, Seine-et-Marne, climat océanique dégradé). Réponds UNIQUEMENT en JSON valide, en français.
+Date : ${fmtDate(todayL())}. ${await contexteMeteo()}
+${p?`Plante enregistrée : ${p.nom} (${f.latin||'espèce non précisée'}), zone : ${(zone(p.zoneId)||{}).nom||'?'}, ${p.enPot?'en pot':'en pleine terre'}${p.abri?', sous abri':''}, plantée le ${p.datePlantation||'date inconnue'}, état noté : ${p.sante||'inconnu'}. Sol de la zone : ${sols||'non testé'}.
+Dernier diagnostic : ${precedent?precedent.texte:'aucun'}.`:'Plante non enregistrée : identifie-la.'}
+Analyse la photo. Format exact :
+{"identification":{"nom_commun":"","nom_latin":"","variete_probable":"","confiance":0,"alternatives":[""],"coherent_avec_fiche":true},
+"sante":{"etat":"excellent|bon|moyen|mauvais|critique","score":0},
+"problemes":[{"nom":"","probabilite":0,"signes_visibles":"","gravite":"faible|moyenne|forte"}],
+"actions":[{"quand":"maintenant|cette semaine|ce mois|saison prochaine","quoi":""}],
+"evolution_depuis_dernier":"",
+"a_surveiller":"",
+"resume":"2 phrases maximum"}
+Si la photo ne permet pas de conclure, dis-le dans resume et mets confiance basse. Ne recommande aucun produit chimique de synthèse en premier choix.`;
+  try{
+    toast('Analyse de la photo par Gemini…',6000);
+    const res = await appelGemini(prompt, ph.data);
+    ph.analyse='faite'; ph.resultat=res; await DB.put('photos',ph);
+    const texte = res.resume || 'Analyse effectuée';
+    await ajouterEvent({type:'diagnostic', plantId:ph.plantId, texte, data:{photoId:ph.id, resultat:res}});
+    if(p && res.sante && res.sante.etat && SANTES.some(s=>s[0]===res.sante.etat)){ p.santeIA=res.sante.etat; await DB.put('plantes',p); }
+    toast('Analyse terminée');
+    return res;
+  }catch(err){ ph.analyse='erreur'; ph.erreur=err.message; await DB.put('photos',ph); toast(err.message,5000); }
+}
+async function analyserEnAttente(){
+  if(!navigator.onLine || !LS.get('geminiKey','')) return;
+  const phs=(await DB.all('photos')).filter(p=>p.analyse==='a_faire');
+  for(const ph of phs) await analyserPhoto(ph);
+  if(phs.length){ await charger(); rendre(); }
+}
+
+/* =========================== NAVIGATION =========================== */
+const TITRES={aujourdhui:'Aujourd’hui', plantes:'Mes plantes', plante:'Fiche plante', jardin:'Mon jardin', zone:'Zone', journal:'Journal', reglages:'Réglages', photo:'Photo'};
+function aller(route,param){ location.hash = '#/'+route+(param?'/'+encodeURIComponent(param):''); }
+function lireHash(){ const h=location.hash.replace(/^#\/?/,'').split('/'); S.route=h[0]||'aujourdhui'; S.param=h[1]?decodeURIComponent(h[1]):null; }
+window.addEventListener('hashchange',()=>{ if(sheetOuvert){ fermerSheet(true); } lireHash(); rendre(); window.scrollTo(0,0); });
+// Le bouton retour ne ferme jamais l'appli depuis l'accueil : on garde une entrée « garde-fou ».
+history.replaceState({garde:true},'',location.href.split('#')[0]+'#/aujourdhui');
+history.pushState({},'',location.href.split('#')[0]+(location.hash||'#/aujourdhui'));
+window.addEventListener('popstate',e=>{ if(e.state&&e.state.garde){ history.pushState({},'',location.href.split('#')[0]+'#/aujourdhui'); toast('Tu es sur l’accueil'); } });
+$('#tabs').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) aller(b.dataset.r); });
+$('#btnBack').addEventListener('click',()=>history.back());
+
+/* Feuille (bas d'écran) */
+let sheetOuvert=false;
+function ouvrirSheet(html){ $('#sheet').innerHTML=html; $('#sheet').classList.add('open'); $('#sheetBg').style.display='block'; sheetOuvert=true; history.pushState({sheet:true},''); }
+function fermerSheet(depuisHistorique){
+  if(!sheetOuvert) return Promise.resolve();
+  $('#sheet').classList.remove('open'); $('#sheetBg').style.display='none'; sheetOuvert=false; delete $('#sheet').dataset.photo; setTimeout(()=>{ if(!sheetOuvert) $('#sheet').innerHTML=''; },300);
+  setTimeout(()=>{ rechargerSiPossible(); if(rendreApres && !sheetOuvert){ rendreApres=false; rendre(); } },350);
+  if(depuisHistorique) return Promise.resolve();
+  return new Promise(res=>{ let fini=false; const h=()=>{ if(fini) return; fini=true; window.removeEventListener('popstate',h); res(); };
+    window.addEventListener('popstate',h); history.back(); setTimeout(h,450); });
+}
+window.addEventListener('popstate',e=>{ if(sheetOuvert && !(e.state&&e.state.sheet)) fermerSheet(true); });
+$('#sheetBg').addEventListener('click',()=>fermerSheet());
+
+/* =========================== RENDU =========================== */
+async function rendre(){
+  const app=$('#app');
+  if(!S.user){ $('#tabs').style.display='none'; $('#btnWho').style.display='none'; app.innerHTML=vuePremier(); return; }
+  $('#tabs').style.display='flex'; $('#btnWho').style.display='';
+  majPastilleSync();
+  const racine=['aujourdhui','plantes','jardin','journal','reglages'].includes(S.route);
+  $('#btnBack').style.display=racine?'none':'block';
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.r===S.route || (S.route==='plante'&&b.dataset.r==='plantes') || (S.route==='zone'&&b.dataset.r==='jardin')));
+  $('#titre').textContent=TITRES[S.route]||'Mon Jardin';
+  try{
+    switch(S.route){
+      case 'plantes': app.innerHTML=vuePlantes(); break;
+      case 'plante': app.innerHTML=await vuePlante(S.param); break;
+      case 'jardin': app.innerHTML=vueJardin(); break;
+      case 'zone': app.innerHTML=vueZone(S.param); break;
+      case 'journal': app.innerHTML=vueJournal(); break;
+      case 'reglages': app.innerHTML=vueReglages(); break;
+      default: app.innerHTML=await vueAujourdhui();
+    }
+  }catch(err){ console.error(err); app.innerHTML='<div class="card">Erreur d’affichage : '+esc(err.message)+'</div>'; }
+}
+
+function vuePremier(){
+  return `<div class="first card"><div style="font-size:56px">🌿</div><h2>Bienvenue dans Mon Jardin</h2>
+  <p class="muted">Qui utilise cet appareil ? Ton prénom sera inscrit à côté de tout ce que tu notes (arrosage, taille, photo…).</p>
+  <button class="btn" data-act="choisirUser" data-u="gaetan">Gaétan</button>
+  <button class="btn" data-act="choisirUser" data-u="mathilde">Mathilde</button></div>`;
+}
+
+const IC_TACHE={arrosage:'💧',taille:'✂️',engrais:'🧪',controle:'🔍',protection:'🧣',sol:'🧫'};
+async function vueAujourdhui(){
+  const h=new Date().getHours(); const salut=(h<18?'Bonjour ':'Bonsoir ')+PROFILS_USERS[S.user].nom;
+  const taches=await calculerTaches(); const cond=conditionsTaille();
+  let met='';
+  if(S.meteo){
+    const auj=todayL(); const fut=S.meteo.jours.filter(j=>j.date>=auj).slice(0,7);
+    met=`<div class="card"><div class="row"><h2 class="grow">Météo — ${esc((S.meteo.pos||POS_DEFAUT).nom)}</h2>
+      <span class="big">${S.meteo.current?Math.round(S.meteo.current.temperature_2m)+'°':''}</span></div>
+      <div class="meteo">${fut.map((j,i)=>`<div class="j ${i===0?'auj':''}"><b>${i===0?'Auj.':['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'][new Date(j.date+'T12:00').getDay()]}</b>
+        <div class="e">${WMO(j.code)}</div>${Math.round(j.tmin)}° / ${Math.round(j.tmax)}°<br><span class="muted">${j.pluie>=0.5?j.pluie.toFixed(0)+' mm':'—'}</span></div>`).join('')}</div>
+      ${alertesMeteo().map(a=>`<div class="alert ${a.c}">${esc(a.t)}</div>`).join('')}
+      <div class="alert ${cond.ok?'vert':'orange'}">✂️ ${cond.ok?'Bon jour pour tailler.':'Taille : mieux vaut attendre — '+esc(cond.raisons.join(', '))+'.'}</div>
+      <div class="muted small">Mise à jour : ${fmtDateH(new Date(S.meteo.t).toISOString())}</div></div>`;
+  } else met=`<div class="card"><h2>Météo</h2><p class="muted">Pas encore de données météo (réseau nécessaire la première fois).</p><button class="btn sec" data-act="meteo">Réessayer</button></div>`;
+  const tHtml = taches.length ? taches.map(t=>{
+    const p=t.plantId?plante(t.plantId):null;
+    return `<div class="task"><div class="ic">${IC_TACHE[t.type]||'•'}</div><div class="grow"><div class="t">${esc(t.titre)} ${t.urg===3?'<span class="badge b-conf">urgent</span>':''}</div>
+      <div class="muted small">${esc(t.detail)}</div>${t.meteo?`<div class="small" style="margin-top:4px">🌦️ ${esc(t.meteo)}</div>`:''}
+      <div class="acts">${t.type==='sol'?`<button class="btn sm" data-act="saisirSol" data-z="${t.zoneId}" data-t="${t.testId}">Saisir le résultat</button>`:
+        `<button class="btn sm" data-act="faitTache" data-cle="${esc(t.cle)}" data-type="${t.type}" data-p="${t.plantId||''}" data-idx="${t.idx==null?'':t.idx}">C’est fait</button>`}
+        <button class="btn sm sec" data-act="snooze" data-cle="${esc(t.cle)}" data-j="2">Plus tard</button>
+        ${p?`<button class="btn sm ghost" data-act="voirPlante" data-p="${p.id}">Fiche</button>`:''}</div></div></div>`}).join('')
+    : `<div class="empty">Rien à faire aujourd’hui 🌞</div>`;
+  const aConf=S.plantes.filter(p=>p.statut==='a_confirmer').length;
+  return `<div class="card hello"><h2>${esc(salut)} 👋</h2>
+    <div class="muted">${S.plantes.filter(p=>p.statut!=='morte').length} plantes suivies · ${taches.length} chose(s) à faire</div>
+    <div class="row" style="margin-top:10px"><button class="btn" data-act="photoRapide">📷 Photo d’une plante</button><button class="btn sec" data-act="noterRapide">📝 Noter un soin</button></div></div>
+    ${met}
+    <div class="card"><h2>À faire</h2>${tHtml}</div>
+    ${aConf?`<div class="card"><h2>Inventaire à compléter</h2><p class="muted">${aConf} plante(s) « à confirmer » : je les ai retrouvées dans tes commandes et ton Sheet. Ouvre chaque fiche pour corriger nom, nombre, zone et date de plantation.</p><button class="btn sec" data-act="filtreConfirmer">Voir la liste</button></div>`:''}`;
+}
+
+let filtrePlantes = 'toutes';
+function vuePlantes(){
+  const zs=['toutes',...S.zones.map(z=>z.id),'a_confirmer'];
+  let liste=S.plantes.slice();
+  if(filtrePlantes==='a_confirmer') liste=liste.filter(p=>p.statut==='a_confirmer');
+  else if(filtrePlantes!=='toutes') liste=liste.filter(p=>p.zoneId===filtrePlantes);
+  liste.sort((a,b)=>a.nom.localeCompare(b.nom,'fr'));
+  return `<div class="card"><div class="chips">${zs.map(z=>`<button class="chip ${filtrePlantes===z?'on':''}" data-act="filtre" data-f="${z}">${z==='toutes'?'Toutes':z==='a_confirmer'?'À confirmer':esc(zone(z).nom)}</button>`).join('')}</div>
+    <div class="row" style="margin-top:10px"><button class="btn" data-act="ajouterPlante">＋ Ajouter une plante</button><button class="btn sec" data-act="identifier">📷 Identifier par photo</button></div></div>
+    ${filtrePlantes==='toutes' ? S.zones.map(z=>{ const l=liste.filter(p=>p.zoneId===z.id); return l.length?`<div class="zonehead">${esc(z.nom)} · ${l.length}</div><div class="plist">${l.map(carteP).join('')}</div>`:''; }).join('')
+      : `<div class="plist">${liste.map(p=>carteP(p)).join('')||'<div class="empty">Aucune plante</div>'}</div>`}`;
+}
+function illHtml(p,grand){ const f=fiche(p); return p.illustration?`<img src="${esc(p.illustration)}" alt="" onerror="this.replaceWith(document.createTextNode('${f.emoji}'))">`:f.emoji; }
+function carteP(p){
+  const z=zone(p.zoneId); const st=p.statut==='a_confirmer'?'<span class="badge b-conf">à confirmer</span>':p.statut==='remplacement'?'<span class="badge b-remp">remplacement</span>':p.statut==='morte'?'<span class="badge b-mort">retirée</span>':'';
+  return `<div class="pcard" data-act="voirPlante" data-p="${p.id}"><div class="ill">${illHtml(p)}</div><div class="b"><div class="n">${esc(p.nom)}${p.quantite>1?' ×'+p.quantite:''}</div>
+  <div class="muted small"><span class="sante s-${p.sante||'inconnu'}"></span>${esc(z?z.nom:'')}</div>${st}</div></div>`;
+}
+function calendrier(f){
+  const m=moisNow();
+  return `<div class="cal">${MOIS_L.map((l,i)=>{const k=i+1; let s='';
+    if(f.plantation.includes(k)) s+='<span class="k">🌱</span>';
+    if(f.tailles.some(t=>t.mois.includes(k))) s+='<span class="k">✂️</span>';
+    if(f.engrais.some(t=>t.mois.includes(k))) s+='<span class="k">🧪</span>';
+    if(f.floraison.includes(k)) s+='<span class="k">🌸</span>';
+    if(f.recolte.includes(k)) s+='<span class="k">🧺</span>';
+    return `<div class="m ${k===m?'now':''}"><span class="l">${l}</span>${s}</div>`}).join('')}</div>
+    <div class="legend">🌱 plantation · ✂️ taille · 🧪 engrais · 🌸 floraison · 🧺 récolte</div>`;
+}
+async function vuePlante(id){
+  const p=plante(id); if(!p) return '<div class="card">Plante introuvable.</div>';
+  const f=fiche(p); const z=zone(p.zoneId); const age=ageEstime(p);
+  const photos=(await DB.all('photos')).filter(x=>x.plantId===id).sort((a,b)=>b.date.localeCompare(a.date));
+  const evs=S.events.filter(e=>e.plantId===id);
+  const diag=evs.find(e=>e.type==='diagnostic');
+  const ph=S.sol.filter(r=>r.zoneId===p.zoneId && r.test==='ph').sort((a,b)=>b.date.localeCompare(a.date))[0];
+  const alertePh = ph && (ph.valeur<f.ph[0]-0.3 || ph.valeur>f.ph[1]+0.3) ? `<div class="alert orange">⚠️ pH de la zone : ${ph.valeur} ; cette plante préfère ${f.ph[0]} à ${f.ph[1]}.</div>`:'';
+  return `<div class="card"><div class="hero"><div class="ill">${illHtml(p,true)}</div><div class="grow">
+    <h2 style="margin:0">${esc(p.nom)}${p.quantite>1?' ×'+p.quantite:''}</h2>
+    <div class="muted small"><i>${esc(f.latin)}</i></div>
+    <div class="small" style="margin-top:4px">${esc(f.categorie)} · ${esc(z?z.nom:'sans zone')}</div>
+    <div style="margin-top:6px">${p.statut==='a_confirmer'?'<span class="badge b-conf">à confirmer</span> ':''}${p.statut==='remplacement'?'<span class="badge b-remp">remplacement en cours</span> ':''}<span class="small"><span class="sante s-${p.sante||'inconnu'}"></span>Santé : ${esc((SANTES.find(s=>s[0]===p.sante)||[0,'non noté'])[1])}${p.santeIA&&p.santeIA!==p.sante?' (IA : '+esc(p.santeIA)+')':''}</span></div>
+    </div></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn sm" data-act="ev" data-type="arrosage" data-p="${id}">💧 Arrosé</button>
+      <button class="btn sm" data-act="ev" data-type="taille" data-p="${id}">✂️ Taillé</button>
+      <button class="btn sm" data-act="ev" data-type="engrais" data-p="${id}">🧪 Engrais</button>
+      <button class="btn sm sec" data-act="photo" data-p="${id}">📷 Photo + diagnostic</button>
+      <button class="btn sm sec" data-act="sante" data-p="${id}">❤️ Santé</button>
+      <button class="btn sm sec" data-act="ev" data-type="note" data-p="${id}">📝 Note</button>
+      <button class="btn sm ghost" data-act="autreSoin" data-p="${id}">Autre…</button>
+    </div></div>
+  ${alertePh}
+  ${diag?`<div class="card"><h2>🩺 Dernier diagnostic</h2>${blocDiag(diag)}</div>`:''}
+  <div class="card"><h2>Calendrier</h2>${calendrier(f)}</div>
+  <div class="card"><h2>Infos</h2><dl class="kv">
+    <dt>Plantation</dt><dd>${p.datePlantation?fmtDate(p.datePlantation):'à préciser'}</dd>
+    <dt>Âge estimé</dt><dd>${age!=null?(age<1?Math.round(age*12)+' mois':age.toFixed(1).replace('.',',')+' ans'):'à préciser'}</dd>
+    <dt>Situation</dt><dd>${p.enPot?'En pot':'Pleine terre'}${p.abri?' · sous abri':''}</dd>
+    <dt>Rusticité</dt><dd>environ ${f.rusticite} °C (adulte)</dd>
+    <dt>Exposition</dt><dd>${esc(f.exposition)}</dd><dt>Sol idéal</dt><dd>${esc(f.sol)} (pH ${f.ph[0]}–${f.ph[1]})</dd>
+    <dt>Besoin en eau</dt><dd>${esc(f.eau)}</dd>
+    <dt>Provenance</dt><dd>${esc(p.provenance||'—')}${p.commande?' · '+esc(p.commande):''}</dd>
+    ${p.variete?`<dt>Variété</dt><dd>${esc(p.variete)}</dd>`:''}
+  </dl>${p.notes?`<p class="small" style="margin-bottom:0">📌 ${esc(p.notes)}</p>`:''}
+  <div class="row" style="margin-top:10px"><button class="btn sm ghost" data-act="modifierPlante" data-p="${id}">✏️ Modifier la fiche</button></div></div>
+  <div class="card"><h2>Entretien conseillé</h2>
+    ${f.tailles.map(t=>`<h3>✂️ ${esc(t.titre)} <span class="muted small">(${t.mois.map(m=>MOIS[m-1]).join(', ')})</span></h3><div class="small">${esc(t.detail)}</div>`).join('')||'<div class="muted small">Pas de taille particulière.</div>'}
+    ${f.engrais.map(t=>`<h3>🧪 ${esc(t.titre)} <span class="muted small">(${t.mois.map(m=>MOIS[m-1]).join(', ')})</span></h3><div class="small">${esc(t.detail)}</div>`).join('')}
+    ${(f.controles||[]).length?`<h3>🔍 Contrôles réguliers</h3>${f.controles.map((c,i)=>`<div class="task"><div class="ic">🔍</div><div class="grow"><div class="t small">${esc(c.titre)}</div><div class="muted small">${esc(c.detail)} — tous les ${c.jours} j (${c.mois.length===12?'toute l’année':c.mois.map(m=>MOIS[m-1]).join(', ')})</div><div class="acts"><button class="btn sm sec" data-act="controleFait" data-p="${id}" data-idx="${i}">Contrôlé, tout va bien</button><button class="btn sm ghost" data-act="controleProbleme" data-p="${id}" data-idx="${i}">J’ai vu un problème</button></div></div></div>`).join('')}`:''}
+    ${f.conseils?`<p class="small">💡 ${esc(f.conseils)}</p>`:''}
+    <p class="muted small">Fiche de départ à valider par Claude et ChatGPT (sources à citer).</p></div>
+  <div class="card"><h2>Photos (${photos.length})</h2>${photos.length?`<div class="photos">${photos.map(x=>`<div class="ph" data-act="voirPhoto" data-ph="${x.id}"><img src="${x.mini}" alt=""><div class="d">${fmtDate(x.date.slice(0,10))}${x.analyse==='a_faire'?' · ⏳':x.analyse==='erreur'?' · ⚠️':''}</div></div>`).join('')}</div>`:'<div class="muted small">Pas encore de photo. Une photo par mois ou à chaque souci permet de suivre l’évolution.</div>'}</div>
+  <div class="card"><h2>Historique</h2>${evs.length?evs.slice(0,40).map(blocEv).join(''):'<div class="muted small">Rien de noté pour l’instant.</div>'}</div>`;
+}
+function blocDiag(e){
+  const r=(e.data&&e.data.resultat)||{}; const id=r.identification||{};
+  return `<div class="diag"><b>${esc(r.resume||e.texte)}</b>
+   ${id.nom_commun?`<div class="small" style="margin-top:4px">Identification : ${esc(id.nom_commun)} ${id.nom_latin?'(<i>'+esc(id.nom_latin)+'</i>)':''} — confiance ${id.confiance||0} %${id.coherent_avec_fiche===false?' · ⚠️ ne correspond pas à la fiche':''}</div>`:''}
+   ${r.sante?`<div class="small">Santé estimée : ${esc(r.sante.etat)} (${r.sante.score||'?'}/100)</div>`:''}
+   ${(r.problemes||[]).length?`<div class="small"><b>Problèmes possibles :</b><ul>${r.problemes.map(x=>`<li>${esc(x.nom)} (${x.probabilite||'?'} %, gravité ${esc(x.gravite||'?')}) — ${esc(x.signes_visibles||'')}</li>`).join('')}</ul></div>`:''}
+   ${(r.actions||[]).length?`<div class="small"><b>À faire :</b><ul>${r.actions.map(x=>`<li><b>${esc(x.quand)}</b> : ${esc(x.quoi)}</li>`).join('')}</ul></div>`:''}
+   ${r.evolution_depuis_dernier?`<div class="small">Évolution : ${esc(r.evolution_depuis_dernier)}</div>`:''}
+   ${r.a_surveiller?`<div class="small">À surveiller : ${esc(r.a_surveiller)}</div>`:''}
+   <div class="muted small" style="margin-top:4px">${fmtDateH(e.date)} · photo de ${esc(nomUser(e.auteur))} · analyse Gemini (à vérifier)</div></div>`;
+}
+function blocEv(e){
+  const t=TYPES_EV[e.type]||{ic:'•',lib:e.type}; const p=e.plantId?plante(e.plantId):null; const z=e.zoneId?zone(e.zoneId):null;
+  return `<div class="ev"><div class="h"><span>${t.ic} ${t.lib}</span><span>·</span><span>${fmtDateH(e.date)}</span><span>·</span><span><b>${esc(nomUser(e.auteur))}</b></span></div>
+    <div>${p&&S.route!=='plante'?'<b>'+esc(p.nom)+'</b> — ':''}${z?'<b>'+esc(z.nom)+'</b> — ':''}${esc(e.texte||'')}</div>
+    ${S.user==='gaetan'||e.auteur===S.user?`<button class="btn sm ghost" style="margin-top:4px" data-act="supprEv" data-e="${e.id}">Supprimer</button>`:''}</div>`;
+}
+function vueJardin(){
+  return `<div class="card"><h2>🧊 Plan 3D du jardin</h2>
+    <div class="plan3d" id="plan3d">Emplacement réservé à la maquette 3D de ton jardin (réalisée par ChatGPT).<br>Elle s’affichera ici dès qu’elle sera déposée (fichier <b>img/jardin3d.jpg</b> ou modèle 3D).</div></div>
+    <div class="card"><div class="row"><h2 class="grow">Zones</h2><button class="btn sm" data-act="ajouterZone">＋ Zone</button></div>
+    ${S.zones.map(z=>{const n=S.plantes.filter(p=>p.zoneId===z.id&&p.statut!=='morte').length; const tests=S.sol.filter(r=>r.zoneId===z.id).length;
+      return `<div class="task" data-act="voirZone" data-z="${z.id}" style="cursor:pointer"><div class="ic">🗺️</div><div class="grow"><div class="t">${esc(z.nom)}</div><div class="muted small">${n} plante(s) · ${tests} test(s) de sol${z.exposition?' · '+esc(z.exposition):''}</div></div><div>›</div></div>`}).join('')}</div>
+    <div class="card"><h2>Tests de sol</h2><p class="muted small">Un sol se teste par zone : le résultat sert aux conseils de chaque plante (pH, arrosage, drainage).</p>
+    ${TESTS_SOL.map(t=>`<div class="small" style="margin:6px 0">${t.ic} <b>${esc(t.titre)}</b> — ${esc(t.materiel)}</div>`).join('')}</div>`;
+}
+function vueZone(id){
+  const z=zone(id); if(!z) return '<div class="card">Zone introuvable.</div>';
+  const ps=S.plantes.filter(p=>p.zoneId===id);
+  return `<div class="card"><h2>${esc(z.nom)}</h2><p class="small">${esc(z.description||'')}</p>
+    <div class="small">Exposition : ${esc(z.exposition||'à préciser')}</div>
+    <div class="row" style="margin-top:8px"><button class="btn sm ghost" data-act="modifierZone" data-z="${id}">✏️ Modifier</button>
+    <button class="btn sm sec" data-act="arroserZone" data-z="${id}">💧 J’ai arrosé toute la zone</button></div></div>
+    <div class="card"><h2>Tests de sol</h2>${TESTS_SOL.map(t=>{const rs=S.sol.filter(r=>r.zoneId===id&&r.test===t.id).sort((a,b)=>b.date.localeCompare(a.date)); const d=rs[0];
+      return `<div class="task"><div class="ic">${t.ic}</div><div class="grow"><div class="t">${esc(t.titre)}</div>
+      ${d?`<div class="small">Résultat : <b>${esc(typeof d.valeur==='object'?('sable '+d.valeur.sable+' %, limon '+d.valeur.limon+' %, argile '+d.valeur.argile+' %'):d.valeur+(t.unite?' '+t.unite:''))}</b> — ${fmtDate(d.date.slice(0,10))} par ${esc(nomUser(d.auteur))}</div><div class="muted small">${esc(t.lire(d.valeur))}</div>`:`<div class="muted small">Pas encore fait. ${esc(t.protocole)}</div>`}
+      <div class="acts"><button class="btn sm sec" data-act="saisirSol" data-z="${id}" data-t="${t.id}">${d?'Nouveau résultat':'Saisir le résultat'}</button></div></div></div>`}).join('')}</div>
+    <div class="card"><h2>Plantes de la zone</h2><div class="plist">${ps.map(carteP).join('')||'<div class="empty">Aucune</div>'}</div></div>`;
+}
+let filtreJ={qui:'tous',type:'tous'};
+function vueJournal(){
+  let evs=S.events.slice();
+  if(filtreJ.qui!=='tous') evs=evs.filter(e=>e.auteur===filtreJ.qui);
+  if(filtreJ.type!=='tous') evs=evs.filter(e=>e.type===filtreJ.type);
+  const types=['tous','arrosage','taille','engrais','traitement','photo','diagnostic','note','sante','sol'];
+  return `<div class="card"><div class="chips">${['tous','gaetan','mathilde'].map(q=>`<button class="chip ${filtreJ.qui===q?'on':''}" data-act="fj" data-k="qui" data-v="${q}">${q==='tous'?'Tout le monde':PROFILS_USERS[q].nom}</button>`).join('')}</div>
+   <div class="chips" style="margin-top:6px">${types.map(t=>`<button class="chip ${filtreJ.type===t?'on':''}" data-act="fj" data-k="type" data-v="${t}">${t==='tous'?'Tout':TYPES_EV[t].ic+' '+TYPES_EV[t].lib}</button>`).join('')}</div></div>
+   <div class="card">${evs.length?evs.slice(0,200).map(blocEv).join(''):'<div class="empty">Rien pour ce filtre.</div>'}</div>`;
+}
+function vueReglages(){
+  const pos=LS.get('position',POS_DEFAUT); const key=LS.get('geminiKey',''); const model=LS.get('geminiModel','gemini-2.5-flash'); const sy=Sync.etat();
+  return `<div class="card"><h2>Profil</h2><p class="small">Cet appareil est réglé sur <b>${PROFILS_USERS[S.user].nom}</b>.</p>
+    <div class="chips">${Object.keys(PROFILS_USERS).map(u=>`<button class="chip ${S.user===u?'on':''}" data-act="choisirUser" data-u="${u}">${PROFILS_USERS[u].nom}</button>`).join('')}</div></div>
+  <div class="card"><h2>Analyse photo (Gemini)</h2><p class="muted small">Clé API gratuite de Google AI Studio (la même que celle de l’appli Budget ou une nouvelle). Elle est partagée entre vos appareils reliés par la base privée, jamais publiée sur GitHub.</p>
+    <label class="f">Clé API</label><input type="password" id="inKey" value="${esc(key)}" placeholder="AIza…" autocomplete="off">
+    <label class="f">Modèle</label><div class="chips">${['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.5-pro'].map(m=>`<button class="chip ${model===m?'on':''}" data-act="model" data-m="${m}">${m}</button>`).join('')}</div>
+    <div class="row" style="margin-top:10px"><button class="btn" data-act="saveKey">Enregistrer la clé</button><button class="btn sec" data-act="testKey">Tester</button></div></div>
+  <div class="card"><h2>Météo</h2><p class="small">Lieu : <b>${esc(pos.nom)}</b> (${pos.lat}, ${pos.lon}) — données Open-Meteo, gratuites.</p>
+    <div class="row"><button class="btn sec" data-act="maPosition">📍 Utiliser ma position actuelle</button><button class="btn ghost" data-act="posDefaut">Revenir à Méry-sur-Marne</button><button class="btn ghost" data-act="meteo">Actualiser</button></div></div>
+  ${carteSync()}
+  <div class="card"><h2>Sauvegarde</h2><div class="row"><button class="btn sec" data-act="export">⬇️ Exporter (fichier JSON)</button><button class="btn ghost" data-act="import">⬆️ Importer</button></div>
+    ${S.user==='gaetan'?`<div class="sep"></div><button class="btn danger" data-act="toutEffacer">Tout effacer sur cet appareil</button>`:''}</div>
+  <div class="card muted small">Mon Jardin v${VERSION} · ${navigator.onLine?'en ligne':'hors ligne'} · mise à jour automatique</div>`;
+}
+
+function carteSync(){
+  const e=Sync.etat(), st=e.st, s=SyncEtat;
+  const ETATS={ok:'✅ Synchronisé',connexion:'⏳ Connexion…',reparation:'⏳ Reconnexion…',erreur:'⚠️ Erreur réseau, nouvel essai automatique',refuse:'⏳ En attente d’acceptation',off:'Non relié'};
+  let h=`<div class="card"><h2>Synchronisation</h2>`;
+  if(!Sync.api){ h+=`<p class="small">${navigator.onLine?'Chargement de la synchronisation…':'Hors ligne : la synchronisation reprendra au retour du réseau.'}</p></div>`; return h; }
+  h+=`<p class="small"><b>${ETATS[st.etat]||st.etat}</b>${st.user?' · '+(st.user.anonyme?'appareil relié par code':esc(st.user.email)):''}${st.quand?' · '+fmtDateH(new Date(st.quand).toISOString()):''}<br>${e.enAttente} modification(s) en attente d’envoi.</p>`;
+  if(s.code && (!st.user || st.etat==='refuse')) h+=`<div class="alert bleu">Code de cet appareil : <b style="font-size:20px;letter-spacing:3px">${esc(s.code)}</b><br>Sur un appareil déjà relié (ton téléphone ou le PC), ouvre Réglages : la demande s’affiche, il suffit d’appuyer sur « Accepter ».</div>`;
+  if(!st.user || st.user.anonyme && st.etat==='refuse' && !s.lie){
+    h+=`<div class="row" style="margin-top:6px"><button class="btn" data-act="syncCode">📱 Relier cet appareil par code</button><button class="btn sec" data-act="syncGoogle">Connexion Google (Gaétan)</button></div>`;
+  }
+  if(st.user && (st.demandes||[]).length){
+    h+=`<h3>Demandes en attente</h3>`+st.demandes.map(d=>`<div class="task"><div class="ic">📱</div><div class="grow"><div class="t">Code ${esc(d.code)}</div><div class="muted small">Profil ${esc(PROFILS_USERS[d.de]?PROFILS_USERS[d.de].nom:d.de)} · ${fmtDateH(new Date(d.quand).toISOString())}</div>
+      <div class="acts"><button class="btn sm" data-act="syncAccepter" data-c="${esc(d.code)}">Accepter</button><button class="btn sm ghost" data-act="syncRefuser" data-c="${esc(d.code)}">Refuser</button></div></div></div>`).join('');
+  }
+  if(st.user && st.etat==='ok') h+=`<div class="row" style="margin-top:8px"><button class="btn sm sec" data-act="syncAppareils">Appareils reliés</button><button class="btn sm ghost" data-act="syncComplet">Tout relire</button>${st.etat!=='ok'?'':''}</div><div id="listeAppareils"></div>`;
+  if(st.etat==='erreur'||st.etat==='refuse') h+=`<button class="btn sm sec" style="margin-top:8px" data-act="syncRetry">Réessayer maintenant</button>`;
+  return h+`</div>`;
+}
+
+/* =========================== FORMULAIRES =========================== */
+function choixBoutons(nom,options,val){ return `<div class="chips" data-group="${nom}">${options.map(([v,l])=>`<button type="button" class="chip ${String(val)===String(v)?'on':''}" data-chip="${nom}" data-v="${esc(v)}">${esc(l)}</button>`).join('')}</div>` }
+function valChip(nom){ const b=document.querySelector(`[data-chip="${nom}"].on`); return b?b.dataset.v:null }
+document.addEventListener('click',e=>{ const c=e.target.closest('[data-chip]'); if(!c) return; const g=c.dataset.chip; const multi=c.closest('[data-multi]');
+  if(multi){ c.classList.toggle('on'); return; }
+  document.querySelectorAll(`[data-chip="${g}"]`).forEach(x=>x.classList.toggle('on',x===c)); });
+
+function formEvent(type,plantId){
+  const t=TYPES_EV[type]; const p=plante(plantId); const f=fiche(p);
+  let extra='';
+  if(type==='taille' && f.tailles.length) extra=`<label class="f">Quelle taille ?</label>${choixBoutons('idx',f.tailles.map((x,i)=>[i,x.titre]), f.tailles.findIndex(x=>x.mois.includes(moisNow()))>=0?f.tailles.findIndex(x=>x.mois.includes(moisNow())):0)}`;
+  if(type==='engrais' && f.engrais.length) extra=`<label class="f">Quel apport ?</label>${choixBoutons('idx',f.engrais.map((x,i)=>[i,x.titre]),0)}`;
+  if(type==='arrosage') extra=`<label class="f">Quantité</label>${choixBoutons('qte',[['leger','Léger'],['normal','Normal'],['copieux','Copieux']],'normal')}`;
+  if(type==='recolte') extra=`<label class="f">Quantité récoltée (facultatif)</label><input type="text" id="inQte" placeholder="ex. 500 g, 1 panier">`;
+  ouvrirSheet(`<h2>${t.ic} ${t.lib} — ${esc(p?p.nom:'')}</h2>${extra}
+    <label class="f">Date</label>${choixBoutons('quand',[['auj','Aujourd’hui'],['hier','Hier'],['autre','Autre date']],'auj')}<input type="date" id="inDate" value="${todayL()}" style="margin-top:6px;display:none">
+    <label class="f">Commentaire (facultatif)</label><textarea id="inTexte" placeholder="${type==='note'?'Ta note…':'Détail, produit utilisé…'}"></textarea>
+    <div class="row" style="margin-top:12px"><button class="btn grow" data-act="validerEv" data-type="${type}" data-p="${plantId}">Enregistrer</button><button class="btn ghost" data-act="fermer">Annuler</button></div>`);
+}
+document.addEventListener('click',e=>{ const c=e.target.closest('[data-chip="quand"]'); if(c){ const d=$('#inDate'); if(d) d.style.display=c.dataset.v==='autre'?'block':'none'; } });
+function dateChoisie(){ const q=valChip('quand'); if(q==='hier') return addDays(todayL(),-1); if(q==='autre'&&$('#inDate').value) return $('#inDate').value; return null; }
+
+function formPlante(p){
+  const n=!p; p=p||{nom:'',profil:'inconnue',zoneId:S.zones[0]&&S.zones[0].id,quantite:1,enPot:false,abri:false,datePlantation:'',ageAchat:'',provenance:'',commande:'',statut:'confirme',sante:'inconnu',notes:'',variete:'',illustration:''};
+  ouvrirSheet(`<h2>${n?'Nouvelle plante':'Modifier — '+esc(p.nom)}</h2>
+    <label class="f">Nom</label><input type="text" id="fNom" value="${esc(p.nom)}">
+    <label class="f">Variété</label><input type="text" id="fVar" value="${esc(p.variete||'')}">
+    <label class="f">Type de plante (fiche d’entretien)</label>${choixBoutons('profil',Object.entries(BASE).map(([k,v])=>[k,v.emoji+' '+v.nom]),p.profil)}
+    <label class="f">Zone</label>${choixBoutons('zone',S.zones.map(z=>[z.id,z.nom]),p.zoneId)}
+    <label class="f">Nombre de pieds</label><input type="number" id="fQte" min="1" value="${p.quantite||1}">
+    <label class="f">Situation</label><div class="chips" data-multi="1"><button type="button" class="chip ${p.enPot?'on':''}" data-chip="pot" data-v="1">En pot</button><button type="button" class="chip ${p.abri?'on':''}" data-chip="abri" data-v="1">Sous abri / rentrée</button></div>
+    <label class="f">Date de plantation</label><input type="date" id="fDate" value="${esc(p.datePlantation||'')}">
+    <label class="f">Âge à l’achat (années, estimé)</label><input type="number" id="fAge" step="0.5" min="0" value="${p.ageAchat==null?'':p.ageAchat}">
+    <label class="f">Statut</label>${choixBoutons('statut',STATUTS,p.statut)}
+    <label class="f">Provenance</label><input type="text" id="fProv" value="${esc(p.provenance||'')}">
+    <label class="f">Commande / facture</label><input type="text" id="fCmd" value="${esc(p.commande||'')}">
+    <label class="f">Illustration (lien de l’image 3D, facultatif)</label><input type="text" id="fIll" value="${esc(p.illustration||'')}" placeholder="img/plantes/photinia.png">
+    <label class="f">Notes</label><textarea id="fNotes">${esc(p.notes||'')}</textarea>
+    <div class="row" style="margin-top:12px"><button class="btn grow" data-act="validerPlante" data-p="${n?'':p.id}">Enregistrer</button><button class="btn ghost" data-act="fermer">Annuler</button></div>
+    ${!n&&S.user==='gaetan'?`<div class="sep"></div><button class="btn danger" data-act="supprPlante" data-p="${p.id}">Supprimer cette plante</button>`:''}`);
+}
+function formZone(z){
+  const n=!z; z=z||{nom:'',description:'',exposition:''};
+  ouvrirSheet(`<h2>${n?'Nouvelle zone':'Modifier la zone'}</h2>
+   <label class="f">Nom</label><input type="text" id="zNom" value="${esc(z.nom)}">
+   <label class="f">Exposition</label>${choixBoutons('expo',[['Plein soleil','Plein soleil'],['Mi-ombre','Mi-ombre'],['Ombre','Ombre']],z.exposition)}
+   <label class="f">Description</label><textarea id="zDesc">${esc(z.description||'')}</textarea>
+   <div class="row" style="margin-top:12px"><button class="btn grow" data-act="validerZone" data-z="${n?'':z.id}">Enregistrer</button><button class="btn ghost" data-act="fermer">Annuler</button></div>`);
+}
+function formSol(zoneId,testId){
+  const t=TESTS_SOL.find(x=>x.id===testId); const z=zone(zoneId);
+  let champ='';
+  if(t.type==='nombre') champ=`<label class="f">Résultat (${t.unite})</label><input type="number" id="sVal" min="${t.min}" max="${t.max}" step="${t.step}">`;
+  else if(t.type==='choix') champ=`<label class="f">Résultat</label>${choixBoutons('sChoix',t.options.map(o=>[o,o]),'')}`;
+  else champ=`<label class="f">Sable (%)</label><input type="number" id="sSable" min="0" max="100"><label class="f">Limon (%)</label><input type="number" id="sLimon" min="0" max="100"><label class="f">Argile (%)</label><input type="number" id="sArgile" min="0" max="100">`;
+  ouvrirSheet(`<h2>${t.ic} ${esc(t.titre)} — ${esc(z.nom)}</h2><p class="small"><b>Matériel :</b> ${esc(t.materiel)}</p><p class="small"><b>Comment faire :</b> ${esc(t.protocole)}</p>${champ}
+   <label class="f">Commentaire</label><textarea id="sTxt"></textarea>
+   <div class="row" style="margin-top:12px"><button class="btn grow" data-act="validerSol" data-z="${zoneId}" data-t="${testId}">Enregistrer</button><button class="btn ghost" data-act="fermer">Annuler</button></div>`);
+}
+function choisirPlantePour(action){
+  const ps=S.plantes.filter(p=>p.statut!=='morte').sort((a,b)=>a.nom.localeCompare(b.nom,'fr'));
+  ouvrirSheet(`<h2>${action==='photo'?'📷 Quelle plante ?':'📝 Pour quelle plante ?'}</h2><div class="chips">${ps.map(p=>`<button class="chip" data-act="${action==='photo'?'photoPour':'notePour'}" data-p="${p.id}">${fiche(p).emoji} ${esc(p.nom)}</button>`).join('')}</div>
+   ${action==='photo'?`<div class="sep"></div><button class="btn sec" data-act="identifier">Nouvelle plante : l’identifier par photo</button>`:''}`);
+}
+
+/* =========================== ACTIONS =========================== */
+async function ouvrirPhoto(phId){ const ph=await DB.get('photos',phId); if(!ph) return; const r=ph.resultat;
+      ouvrirSheet(`<img class="zoom" src="${ph.data}" alt=""><div class="muted small">${fmtDateH(ph.date)} · ${esc(nomUser(ph.auteur))}</div>
+        ${r?blocDiag({data:{resultat:r},date:ph.date,auteur:ph.auteur,texte:r.resume}):ph.analyse==='erreur'?`<div class="alert orange">Analyse échouée : ${esc(ph.erreur||'')}</div>`:'<div class="muted small">Pas encore analysée.</div>'}
+        <div class="row" style="margin-top:10px"><button class="btn sec" data-act="reanalyser" data-ph="${ph.id}">🩺 ${r?'Relancer':'Lancer'} l’analyse</button>
+        ${!ph.plantId&&r&&r.identification?`<button class="btn" data-act="creerDepuisPhoto" data-ph="${ph.id}">＋ Créer la fiche</button>`:''}
+        ${S.user==='gaetan'||ph.auteur===S.user?`<button class="btn danger" data-act="supprPhoto" data-ph="${ph.id}">Supprimer</button>`:''}</div>`); }
+
+document.addEventListener('click', async e=>{
+  const el=e.target.closest('[data-act]'); if(!el) return; const a=el.dataset.act; const d=el.dataset;
+  try{
+  switch(a){
+    case 'choisirUser': S.user=d.u; LS.set('user',d.u); if(sheetOuvert) await fermerSheet(); rendre(); break;
+    case 'fermer': await fermerSheet(); break;
+    case 'meteo': await chargerMeteo(true); rendre(); toast(S.meteo?'Météo à jour':'Météo indisponible'); break;
+    case 'voirPlante': aller('plante',d.p); break;
+    case 'voirZone': aller('zone',d.z); break;
+    case 'filtre': filtrePlantes=d.f; rendre(); break;
+    case 'filtreConfirmer': filtrePlantes='a_confirmer'; aller('plantes'); break;
+    case 'fj': filtreJ[d.k]=d.v; rendre(); break;
+    case 'ev': formEvent(d.type,d.p); break;
+    case 'autreSoin': ouvrirSheet(`<h2>Autre soin</h2><div class="chips">${['traitement','recolte','protection','plantation','controle'].map(t=>`<button class="chip" data-act="ev" data-type="${t}" data-p="${d.p}">${TYPES_EV[t].ic} ${TYPES_EV[t].lib}</button>`).join('')}</div>`); break;
+    case 'validerEv': {
+      const dt=dateChoisie(); const ev={type:d.type, plantId:d.p, texte:($('#inTexte').value||'').trim()||TYPES_EV[d.type].lib, data:{}};
+      if(dt) ev.date=new Date(dt+'T12:00:00').toISOString();
+      const idx=valChip('idx'); if(idx!=null) ev.data.idx=Number(idx);
+      const q=valChip('qte'); if(q) ev.data.quantite=q;
+      if($('#inQte')&&$('#inQte').value) ev.data.quantite=$('#inQte').value;
+      await ajouterEvent(ev); await fermerSheet(); toast('Enregistré ✔'); rendre(); break; }
+    case 'faitTache': {
+      const ev={type:d.type==='protection'?'protection':d.type, plantId:d.p||null, texte:'Fait (depuis « À faire »)', data:{}};
+      if(d.idx!=='') ev.data.idx=Number(d.idx);
+      await ajouterEvent(ev); toast('C’est noté ✔'); rendre(); break; }
+    case 'snooze': { const s=LS.get('snooze',{}); s[d.cle]=addDays(todayL(),Number(d.j)||2); LS.set('snooze',s); toast('Reporté de 2 jours'); rendre(); break; }
+    case 'controleFait': await ajouterEvent({type:'controle', plantId:d.p, texte:'Contrôle : '+fiche(plante(d.p)).controles[d.idx].titre+' — rien à signaler', data:{idx:Number(d.idx),ok:true}}); toast('Contrôle noté ✔'); rendre(); break;
+    case 'controleProbleme': await ajouterEvent({type:'controle', plantId:d.p, texte:'Contrôle : '+fiche(plante(d.p)).controles[d.idx].titre+' — problème constaté', data:{idx:Number(d.idx),ok:false}}); toast('Prends une photo pour le diagnostic'); prendrePhoto({plantId:d.p}); break;
+    case 'sante': ouvrirSheet(`<h2>❤️ État de santé — ${esc(plante(d.p).nom)}</h2>${choixBoutons('sante',SANTES,plante(d.p).sante)}<label class="f">Commentaire</label><textarea id="inTexte"></textarea><div class="row" style="margin-top:12px"><button class="btn grow" data-act="validerSante" data-p="${d.p}">Enregistrer</button></div>`); break;
+    case 'validerSante': { const p=plante(d.p); const v=valChip('sante'); if(!v){toast('Choisis un état');break;} p.sante=v; await DB.put('plantes',p); await ajouterEvent({type:'sante',plantId:p.id,texte:'Santé : '+SANTES.find(s=>s[0]===v)[1]+($('#inTexte').value?' — '+$('#inTexte').value:''),data:{sante:v}}); await fermerSheet(); rendre(); break; }
+    case 'photo': case 'photoPour': if(sheetOuvert) await fermerSheet(); prendrePhoto({plantId:d.p}); break;
+    case 'photoRapide': choisirPlantePour('photo'); break;
+    case 'noterRapide': choisirPlantePour('note'); break;
+    case 'notePour': await fermerSheet(); (()=>ouvrirSheet(`<h2>Quel soin ?</h2><div class="chips">${['arrosage','taille','engrais','traitement','note','recolte','protection'].map(t=>`<button class="chip" data-act="ev" data-type="${t}" data-p="${d.p}">${TYPES_EV[t].ic} ${TYPES_EV[t].lib}</button>`).join('')}</div>`))(); break;
+    case 'identifier': if(sheetOuvert) await fermerSheet(); prendrePhoto({plantId:null, mode:'identification'}); break;
+    case 'voirPhoto': await ouvrirPhoto(d.ph); break;
+    case 'reanalyser': { const ph=await DB.get('photos',d.ph); await fermerSheet(); await analyserPhoto(ph); await charger(); rendre(); break; }
+    case 'creerDepuisPhoto': { const ph=await DB.get('photos',d.ph); const id=ph.resultat.identification; await fermerSheet();
+      formPlante(null); $('#fNom').value=id.nom_commun||''; $('#fVar').value=id.variete_probable||''; $('#fNotes').value='Identifiée par photo (Gemini, confiance '+(id.confiance||'?')+' %) : '+(id.nom_latin||''); $('#sheet').dataset.photo=ph.id; break; }
+    case 'supprPhoto': if(!confirm('Supprimer cette photo ?')) break; await DB.del('photos',d.ph); await fermerSheet(); rendre(); break;
+    case 'supprEv': if(!confirm('Supprimer cette entrée du journal ?')) break; await DB.del('events',d.e); S.events=S.events.filter(x=>x.id!==d.e); rendre(); break;
+    case 'ajouterPlante': formPlante(null); break;
+    case 'modifierPlante': formPlante(plante(d.p)); break;
+    case 'validerPlante': {
+      const nom=$('#fNom').value.trim(); if(!nom){toast('Donne un nom');break;}
+      const p = d.p ? plante(d.p) : {id:uid('p'), createdAt:new Date().toISOString(), auteur:S.user, sante:'inconnu'};
+      const avant = JSON.stringify(p);
+      Object.assign(p,{nom, variete:$('#fVar').value.trim(), profil:valChip('profil')||'inconnue', zoneId:valChip('zone'), quantite:Math.max(1,Number($('#fQte').value)||1),
+        enPot:!!document.querySelector('[data-chip="pot"].on'), abri:!!document.querySelector('[data-chip="abri"].on'), datePlantation:$('#fDate').value,
+        ageAchat:$('#fAge').value===''?null:Number($('#fAge').value), statut:valChip('statut')||'confirme', provenance:$('#fProv').value.trim(), commande:$('#fCmd').value.trim(),
+        illustration:$('#fIll').value.trim(), notes:$('#fNotes').value.trim()});
+      await DB.put('plantes',p);
+      const phId=$('#sheet').dataset.photo; if(phId){ const ph=await DB.get('photos',phId); if(ph){ ph.plantId=p.id; await DB.put('photos',ph);} delete $('#sheet').dataset.photo; }
+      if(!d.p){ S.plantes.push(p); await ajouterEvent({type:'plantation',plantId:p.id,texte:'Plante ajoutée à l’inventaire'}); }
+      else if(avant!==JSON.stringify(p)) await ajouterEvent({type:'modif',plantId:p.id,texte:'Fiche modifiée'});
+      await fermerSheet(); await charger(); toast('Fiche enregistrée ✔'); if(!d.p) aller('plante',p.id); else rendre(); break; }
+    case 'supprPlante': if(!confirm('Supprimer définitivement cette plante et la retirer des listes ?')) break; await DB.del('plantes',d.p); await fermerSheet(); await charger(); aller('plantes'); break;
+    case 'ajouterZone': formZone(null); break;
+    case 'modifierZone': formZone(zone(d.z)); break;
+    case 'validerZone': { const nom=$('#zNom').value.trim(); if(!nom){toast('Donne un nom');break;}
+      const z = d.z ? zone(d.z) : {id:uid('z'), createdAt:new Date().toISOString(), auteur:S.user};
+      Object.assign(z,{nom, exposition:valChip('expo')||'', description:$('#zDesc').value.trim()}); await DB.put('zones',z); await fermerSheet(); await charger(); rendre(); break; }
+    case 'arroserZone': { const ps=S.plantes.filter(p=>p.zoneId===d.z&&p.statut!=='morte'); for(const p of ps) await ajouterEvent({type:'arrosage',plantId:p.id,texte:'Arrosage de toute la zone',data:{zone:true}}); toast(ps.length+' plante(s) arrosée(s) ✔'); rendre(); break; }
+    case 'saisirSol': formSol(d.z,d.t); break;
+    case 'validerSol': { const t=TESTS_SOL.find(x=>x.id===d.t); let v;
+      if(t.type==='nombre'){ v=Number($('#sVal').value); if($('#sVal').value===''||isNaN(v)){toast('Saisis une valeur');break;} }
+      else if(t.type==='choix'){ v=valChip('sChoix'); if(!v){toast('Choisis un résultat');break;} }
+      else { v={sable:Number($('#sSable').value)||0,limon:Number($('#sLimon').value)||0,argile:Number($('#sArgile').value)||0}; const s=v.sable+v.limon+v.argile; if(s<90||s>110){toast('Le total doit faire environ 100 %');break;} }
+      const r={id:uid('sol'), zoneId:d.z, test:d.t, valeur:v, date:new Date().toISOString(), auteur:S.user, texte:$('#sTxt').value.trim()};
+      await DB.put('sol',r); await ajouterEvent({type:'sol', zoneId:d.z, texte:t.titre+' : '+(typeof v==='object'?'sable '+v.sable+' %, limon '+v.limon+' %, argile '+v.argile+' %':v+(t.unite?' '+t.unite:''))+' — '+t.lire(v)});
+      await fermerSheet(); await charger(); rendre(); break; }
+    case 'syncCode': { if(!Sync.api){toast('Réseau nécessaire');break;} try{ const c=await Sync.api.demanderCode(); toast('Code '+c+' : à accepter depuis un appareil relié',6000); rendre(); }catch(err){ toast('Impossible pour l’instant : '+err.message,5000) } break; }
+    case 'syncGoogle': try{ await Sync.api.connexionGoogle(); toast('Connecté ✔'); }catch(err){ toast(err.code==='auth/popup-blocked'?'Fenêtre Google bloquée : autorise les fenêtres pour cette page.':'Connexion annulée ou impossible.',5000) } break;
+    case 'syncAccepter': try{ await Sync.api.accepter(d.c); toast('Appareil accepté ✔'); }catch(err){ toast('Code introuvable ou déjà traité',4000) } break;
+    case 'syncRefuser': await Sync.api.refuser(d.c); toast('Demande refusée'); break;
+    case 'syncComplet': Sync.api.complet(); toast('Relecture complète lancée'); break;
+    case 'syncRetry': Sync.api.reessayer(); toast('Nouvel essai…'); break;
+    case 'syncAppareils': { const l=await Sync.api.appareils(); const el=$('#listeAppareils'); if(el) el.innerHTML=l.map(a=>`<div class="task"><div class="ic">${a.type==='Ordinateur'?'💻':'📱'}</div><div class="grow"><div class="t">${esc(a.type||'Appareil')} · ${esc(PROFILS_USERS[a.profil]?PROFILS_USERS[a.profil].nom:(a.profil||'?'))}${a.moi?' (cet appareil)':''}</div><div class="muted small">${a.vu?'Vu le '+fmtDateH(new Date(a.vu).toISOString()):'Jamais vu'}${a.v?' · v'+esc(a.v):''}</div>${!a.moi&&S.user==='gaetan'?`<div class="acts"><button class="btn sm danger" data-act="syncRetirer" data-u="${esc(a.uid)}">Retirer l’accès</button></div>`:''}</div></div>`).join('')||'<div class="muted small">Aucun</div>'; break; }
+    case 'syncRetirer': if(!confirm('Retirer l’accès de cet appareil ?')) break; await Sync.api.retirer(d.u); toast('Accès retiré'); break;
+    case 'model': LS.set('geminiModel',d.m); await DB.put('conf',{id:'gemini',key:LS.get('geminiKey',''),model:d.m}); rendre(); break;
+    case 'saveKey': LS.set('geminiKey',$('#inKey').value.trim()); await DB.put('conf',{id:'gemini',key:LS.get('geminiKey',''),model:LS.get('geminiModel','gemini-2.5-flash')}); toast('Clé enregistrée (partagée avec vos appareils reliés)'); analyserEnAttente(); break;
+    case 'testKey': { LS.set('geminiKey',$('#inKey').value.trim()); try{ const r=await appelGemini('Réponds en JSON : {"ok":true}'); toast(r&&r.ok?'Clé Gemini fonctionnelle ✔':'Réponse inattendue'); }catch(err){ toast(err.message,5000) } break; }
+    case 'maPosition': navigator.geolocation.getCurrentPosition(async pos=>{ LS.set('position',{lat:+pos.coords.latitude.toFixed(3),lon:+pos.coords.longitude.toFixed(3),nom:'Position de l’appareil'}); await chargerMeteo(true); rendre(); toast('Position enregistrée'); },()=>toast('Position refusée ou indisponible')); break;
+    case 'posDefaut': LS.set('position',POS_DEFAUT); await chargerMeteo(true); rendre(); break;
+    case 'export': { const data={version:VERSION, date:new Date().toISOString()}; for(const s of DB.stores) data[s]=await DB.allRaw(s);
+      const blob=new Blob([JSON.stringify(data)],{type:'application/json'}); const url=URL.createObjectURL(blob); const lien=document.createElement('a'); lien.href=url; lien.download='mon-jardin-sauvegarde-'+todayL()+'.json'; lien.click(); setTimeout(()=>URL.revokeObjectURL(url),2000); break; }
+    case 'import': $('#fileImport').click(); break;
+    case 'toutEffacer': if(!confirm('Effacer TOUTES les données de Mon Jardin sur cet appareil ? (Exporte d’abord une sauvegarde.)')) break; if(!confirm('Vraiment tout effacer ? C’est définitif.')) break; await DB.clearAll(); await seedSiVide(); await charger(); rendre(); toast('Données effacées, inventaire de départ remis'); break;
+  }
+  }catch(err){ console.error(err); toast('Erreur : '+err.message,4000); }
+});
+$('#fileImport').addEventListener('change', async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  try{ const data=JSON.parse(await f.text()); if(!confirm('Importer cette sauvegarde ? Les éléments plus récents de la sauvegarde remplaceront ceux de l’appareil.')) return;
+    for(const s of DB.stores){ for(const o of (data[s]||[])){ const cur=await new Promise(r=>{const q=DB.tx(s).get(o.id);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)});
+      if(!cur || (o.updatedAt||'')>(cur.updatedAt||'')) await DB.put(s,o,{silent:true}); } }
+    await charger(); rendre(); toast('Sauvegarde importée ✔');
+  }catch(err){ toast('Fichier illisible : '+err.message,4000) }
+});
+
+/* =========================== DÉMARRAGE ET MISES À JOUR =========================== */
+/* Mise à jour sans rien faire : le téléphone vérifie la présence d'une nouvelle version à chaque retour dans l'appli
+   et toutes les 30 minutes ; elle s'installe en arrière-plan et la page se recharge toute seule dès qu'aucune saisie n'est en cours. */
+let majPrete=false;
+function rechargerSiPossible(){ if(!majPrete) return; if(sheetOuvert || saisieEnCours()) return; majPrete=false; location.reload(); }
+function majReseau(){ $('#offline').style.display=navigator.onLine?'none':'block'; }
+window.addEventListener('online',()=>{ majReseau(); chargerMeteo().then(()=>{ if(!sheetOuvert) rendre(); }); analyserEnAttente(); demarrerSync(); });
+window.addEventListener('offline',majReseau);
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'){
+  chargerMeteo().then(()=>{ if(!sheetOuvert && !saisieEnCours()) rendre(); });
+  if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(r=>r&&r.update().catch(()=>{}));
+  rechargerSiPossible();
+} });
+document.addEventListener('focusout',()=>setTimeout(()=>{ rechargerSiPossible(); if(rendreApres && !sheetOuvert && !saisieEnCours()){ rendreApres=false; rendre(); } },300));
+(async function demarrer(){
+  majReseau(); lireHash();
+  await DB.open(); await seedSiVide(); await charger();
+  S.meteo=LS.get('meteo',null);
+  rendre();
+  demarrerSync();
+  await chargerMeteo(); if(!sheetOuvert && !saisieEnCours()) rendre();
+  analyserEnAttente();
+  if('serviceWorker' in navigator && location.protocol!=='file:'){
+    const avait=!!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{ setInterval(()=>reg.update().catch(()=>{}),30*60000); }).catch(()=>{});
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(!avait) return; majPrete=true; rechargerSiPossible(); });
+  }
+})();
+</script>
+</body>
+</html>

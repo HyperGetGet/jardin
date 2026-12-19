@@ -1,5 +1,5 @@
 /* Mon Jardin — fonctionnement hors ligne et mises à jour automatiques. Changer VERSION à chaque publication. */
-const VERSION = 'jardin-0.2.2';
+const VERSION = 'jardin-0.3.0';
 const FILES = ['./', 'index.html', 'plantes.js', 'config.js', 'sync.js', 'manifest.webmanifest', 'icon.svg'];
 const EXTERNE = 'jardin-externe'; /* polices et bibliothèque Firebase, gardées pour le hors-ligne */
 

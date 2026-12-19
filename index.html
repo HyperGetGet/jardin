@@ -122,6 +122,11 @@ img.zoom{max-width:100%;border-radius:12px}
 .hello{background:linear-gradient(135deg,#e5f3dd,#fffef7);position:relative;overflow:hidden}
 .hello:after{content:'🌿';position:absolute;right:-6px;bottom:-14px;font-size:84px;opacity:.18;transform:rotate(-18deg)}
 .zonehead{font-size:13px;font-weight:800;color:var(--vert);margin:14px 2px 6px;text-transform:uppercase;letter-spacing:.6px}
+details.grp{border-top:1px solid var(--line);padding:8px 0}
+details.grp summary{cursor:pointer;font-weight:800;list-style:none;display:flex;align-items:center;gap:8px;padding:6px 0}
+details.grp summary::-webkit-details-marker{display:none}
+details.grp summary:after{content:'›';margin-left:auto;font-size:20px;transition:transform .2s}
+details.grp[open] summary:after{transform:rotate(90deg)}
 </style>
 </head>
 <body>
@@ -156,7 +161,7 @@ img.zoom{max-width:100%;border-radius:12px}
    Chaque enregistrement porte id / updatedAt / auteur / deleted
    pour brancher plus tard une synchro Firebase (dernière écriture gagnante).
    ========================================================================= */
-const VERSION = '0.2.0';
+const VERSION = '0.2.1';
 const MOIS = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
 const MOIS_L = ['J','F','M','A','M','J','J','A','S','O','N','D'];
 const PROFILS_USERS = {gaetan:{nom:'Gaétan',admin:true}, mathilde:{nom:'Mathilde',admin:false}};
@@ -612,14 +617,20 @@ async function vueAujourdhui(){
       <div class="alert ${cond.ok?'vert':'orange'}">✂️ ${cond.ok?'Bon jour pour tailler.':'Taille : mieux vaut attendre — '+esc(cond.raisons.join(', '))+'.'}</div>
       <div class="muted small">Mise à jour : ${fmtDateH(new Date(S.meteo.t).toISOString())}</div></div>`;
   } else met=`<div class="card"><h2>Météo</h2><p class="muted">Pas encore de données météo (réseau nécessaire la première fois).</p><button class="btn sec" data-act="meteo">Réessayer</button></div>`;
-  const tHtml = taches.length ? taches.map(t=>{
+  const ligneT = t=>{
     const p=t.plantId?plante(t.plantId):null;
     return `<div class="task"><div class="ic">${IC_TACHE[t.type]||'•'}</div><div class="grow"><div class="t">${esc(t.titre)} ${t.urg===3?'<span class="badge b-conf">urgent</span>':''}</div>
       <div class="muted small">${esc(t.detail)}</div>${t.meteo?`<div class="small" style="margin-top:4px">🌦️ ${esc(t.meteo)}</div>`:''}
       <div class="acts">${t.type==='sol'?`<button class="btn sm" data-act="saisirSol" data-z="${t.zoneId}" data-t="${t.testId}">Saisir le résultat</button>`:
         `<button class="btn sm" data-act="faitTache" data-cle="${esc(t.cle)}" data-type="${t.type}" data-p="${t.plantId||''}" data-idx="${t.idx==null?'':t.idx}">C’est fait</button>`}
         <button class="btn sm sec" data-act="snooze" data-cle="${esc(t.cle)}" data-j="2">Plus tard</button>
-        ${p?`<button class="btn sm ghost" data-act="voirPlante" data-p="${p.id}">Fiche</button>`:''}</div></div></div>`}).join('')
+        ${p?`<button class="btn sm ghost" data-act="voirPlante" data-p="${p.id}">Fiche</button>`:''}</div></div></div>`};
+  /* Ce qui presse (arrosage, gel, urgent) s'affiche directement ; le reste est rangé par type, à ouvrir d'un geste. */
+  const presse = taches.filter(t=>t.urg>=2 || t.type==='arrosage' || t.type==='protection');
+  const reste = taches.filter(t=>!presse.includes(t));
+  const GROUPES={taille:'✂️ Tailles de saison',engrais:'🧪 Engrais de saison',controle:'🔍 Petits contrôles',sol:'🧫 Tests de sol'};
+  const tHtml = taches.length ? (presse.length?presse.map(ligneT).join(''):'<div class="muted small">Rien d’urgent aujourd’hui 🌞</div>') +
+    Object.keys(GROUPES).map(g=>{ const l=reste.filter(t=>t.type===g); return l.length?`<details class="grp"><summary>${GROUPES[g]} <span class="badge b-ok">${l.length}</span></summary>${l.map(ligneT).join('')}</details>`:''; }).join('')
     : `<div class="empty">Rien à faire aujourd’hui 🌞</div>`;
   const aConf=S.plantes.filter(p=>p.statut==='a_confirmer').length;
   return `<div class="card hello"><h2>${esc(salut)} 👋</h2>
@@ -627,7 +638,7 @@ async function vueAujourdhui(){
     <div class="row" style="margin-top:10px"><button class="btn" data-act="photoRapide">📷 Photo d’une plante</button><button class="btn sec" data-act="noterRapide">📝 Noter un soin</button></div></div>
     ${met}
     <div class="card"><h2>À faire</h2>${tHtml}</div>
-    ${aConf?`<div class="card"><h2>Inventaire à compléter</h2><p class="muted">${aConf} plante(s) « à confirmer » : je les ai retrouvées dans tes commandes et ton Sheet. Ouvre chaque fiche pour corriger nom, nombre, zone et date de plantation.</p><button class="btn sec" data-act="filtreConfirmer">Voir la liste</button></div>`:''}`;
+    ${aConf?`<div class="card"><h2>Inventaire à compléter</h2><p class="muted">${aConf} plante(s) « à confirmer » : je les ai reprises de la liste de Mathilde, de tes commandes et de ton Sheet. Ouvre chaque fiche pour corriger nom, nombre, zone et date de plantation.</p><button class="btn sec" data-act="filtreConfirmer">Voir la liste</button></div>`:''}`;
 }
 
 let filtrePlantes = 'toutes';
@@ -777,11 +788,12 @@ function carteSync(){
   if(!Sync.api){ h+=`<p class="small">${navigator.onLine?'Chargement de la synchronisation…':'Hors ligne : la synchronisation reprendra au retour du réseau.'}</p></div>`; return h; }
   h+=`<p class="small"><b>${ETATS[st.etat]||st.etat}</b>${st.user?' · '+(st.user.anonyme?'appareil relié par code':esc(st.user.email)):''}${st.quand?' · '+fmtDateH(new Date(st.quand).toISOString()):''}<br>${e.enAttente} modification(s) en attente d’envoi.</p>`;
   if(s.code && (!st.user || st.etat==='refuse')) h+=`<div class="alert bleu">Code de cet appareil : <b style="font-size:20px;letter-spacing:3px">${esc(s.code)}</b><br>Sur un appareil déjà relié (ton téléphone ou le PC), ouvre Réglages : la demande s’affiche, il suffit d’appuyer sur « Accepter ».</div>`;
-  if(!st.user || st.user.anonyme && st.etat==='refuse' && !s.lie){
+  if(!st.user && !s.code){
     h+=`<div class="row" style="margin-top:6px"><button class="btn" data-act="syncCode">📱 Relier cet appareil par code</button><button class="btn sec" data-act="syncGoogle">Connexion Google (Gaétan)</button></div>`;
   }
-  if(st.user && (st.demandes||[]).length){
-    h+=`<h3>Demandes en attente</h3>`+st.demandes.map(d=>`<div class="task"><div class="ic">📱</div><div class="grow"><div class="t">Code ${esc(d.code)}</div><div class="muted small">Profil ${esc(PROFILS_USERS[d.de]?PROFILS_USERS[d.de].nom:d.de)} · ${fmtDateH(new Date(d.quand).toISOString())}</div>
+  const dem=(st.demandes||[]).filter(d=>d.code!==s.code);
+  if(st.user && st.etat==='ok' && dem.length){
+    h+=`<h3>Demandes en attente</h3>`+dem.map(d=>`<div class="task"><div class="ic">📱</div><div class="grow"><div class="t">Code ${esc(d.code)}</div><div class="muted small">Profil ${esc(PROFILS_USERS[d.de]?PROFILS_USERS[d.de].nom:d.de)} · ${fmtDateH(new Date(d.quand).toISOString())}</div>
       <div class="acts"><button class="btn sm" data-act="syncAccepter" data-c="${esc(d.code)}">Accepter</button><button class="btn sm ghost" data-act="syncRefuser" data-c="${esc(d.code)}">Refuser</button></div></div></div>`).join('');
   }
   if(st.user && st.etat==='ok') h+=`<div class="row" style="margin-top:8px"><button class="btn sm sec" data-act="syncAppareils">Appareils reliés</button><button class="btn sm ghost" data-act="syncComplet">Tout relire</button>${st.etat!=='ok'?'':''}</div><div id="listeAppareils"></div>`;

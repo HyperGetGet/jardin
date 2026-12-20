@@ -1,26 +1,42 @@
-/* Mon Jardin — fonctionnement hors ligne et mises à jour automatiques. Changer VERSION à chaque publication. */
-const VERSION = 'jardin-0.3.0';
-const FILES = ['./', 'index.html', 'plantes.js', 'config.js', 'sync.js', 'manifest.webmanifest', 'icon.svg'];
-const EXTERNE = 'jardin-externe'; /* polices et bibliothèque Firebase, gardées pour le hors-ligne */
-
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
-});
-self.addEventListener('activate', e => {
-  /* Uniquement nos anciens caches : les autres applis (Budget, Sport, Saint Lait) vivent à la même adresse. */
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('jardin-') && k !== VERSION && k !== EXTERNE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
-});
-self.addEventListener('fetch', e => {
-  const u = new URL(e.request.url);
-  if (e.request.method !== 'GET') return;
-  if (u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com' || (u.hostname === 'www.gstatic.com' && u.pathname.startsWith('/firebasejs/'))) {
-    e.respondWith(caches.open(EXTERNE).then(c => c.match(e.request).then(r => r || fetch(e.request).then(n => { if (n.ok) c.put(e.request, n.clone()); return n; }).catch(() => new Response('', { status: 504 })))));
-    return;
-  }
-  if (u.origin !== self.location.origin || !u.pathname.startsWith(new URL('./', self.location).pathname)) return; /* météo, Gemini, Firebase : toujours le réseau */
-  /* Nos fichiers : réponse immédiate depuis le cache, puis rafraîchissement en arrière-plan (« no-cache » : on demande toujours au serveur s'il y a du neuf). */
-  e.respondWith(caches.open(VERSION).then(c => c.match(e.request, { ignoreSearch: true }).then(r => {
-    const net = fetch(e.request, { cache: 'no-cache' }).then(n => { if (n.ok) c.put(e.request, n.clone()); return n; }).catch(() => r || caches.match('index.html'));
-    return r || net;
-  })));
+/* Changer VERSION pour chaque jeu de fichiers et déployer le dossier complet. */
+const VERSION='jardin-0.3.2-rc3', EXTERNE='jardin-externe-12.4.0';
+const RACINE=new URL('./',self.location);
+const FILES=['index.html','plantes.js','config.js','sync.js','saisons.js','saisons.css','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','icon-maskable-512.png','img/hiver.webp','img/agrume.webp','fonts/serif.woff','fonts/corps.woff','fonts/gras.woff'];
+const IMAGES=['photinia','kiwi','hortensia'].flatMap(a=>['printemps','ete','automne','hiver'].map(b=>'img/plantes/'+a+'_'+b+'.webp'));
+const FBS=['app','auth','firestore'].map(k=>'https://www.gstatic.com/firebasejs/12.4.0/firebase-'+k+'.js');
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+  const c=await caches.open(VERSION);
+  const charge=f=>new Request(new URL(f,RACINE),{cache:'reload'});
+  await c.addAll(FILES.map(charge));
+  await Promise.allSettled(IMAGES.map(f=>c.add(charge(f))));
+  await self.skipWaiting();
+})()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+  await Promise.all((await caches.keys()).filter(k=>(/^jardin-\d+\.\d+\.\d+(?:-(?:rc|essai|repli)\d+)?$/.test(k)||k==='jardin-externe')&&k!==VERSION).map(k=>caches.delete(k)));
+  await self.clients.claim();
+})()));
+async function moduleFirebase(req){
+  const c=await caches.open(EXTERNE);
+  const old=await c.match(req);
+  if(old)return old;
+  try{
+    const r=await fetch(req);
+    if(r.ok)await c.put(req,r.clone()).catch(()=>{});
+    return r;
+  }catch{return new Response('',{status:504})}
+}
+self.addEventListener('fetch',e=>{
+  const req=e.request;
+  if(req.method!=='GET')return;
+  const u=new URL(req.url);
+  if(FBS.includes(u.href)){e.respondWith(moduleFirebase(req));return}
+  if(u.origin!==RACINE.origin||!u.pathname.startsWith(RACINE.pathname))return;
+  const f=u.pathname.slice(RACINE.pathname.length)||'index.html';
+  if(!FILES.includes(f)&&!IMAGES.includes(f))return;
+  e.respondWith((async()=>{
+    const c=await caches.open(VERSION);
+    const r=await c.match(new URL(f,RACINE).href);
+    if(r)return r;
+    try{return await fetch(req)}catch{return new Response('',{status:504})}
+  })());
 });
